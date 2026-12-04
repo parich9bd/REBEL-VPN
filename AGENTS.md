@@ -1,0 +1,12 @@
+# REBEL engineering rules
+
+- Build a genuine VPN product; never fabricate connection, traffic, location, or test results.
+- Use WireGuard for the first protocol. Do not implement cryptography or expose privileged network commands via an HTTP API.
+- Keep private keys, generated configurations, tokens, and production environment files out of Git and logs.
+- Treat infrastructure provisioning as privileged, reviewed work. Use least privilege, firewall allow-lists, and explicit rollback notes.
+- Keep the web control plane separate from VPN data-plane operations. Start single-owner and avoid enterprise abstractions.
+- Native Apple networking uses NetworkExtension; test only with valid signing and physical-device evidence.
+- Validate untrusted input, rate-limit authentication endpoints, use secure server-side sessions and CSRF protection for browser mutations.
+- Run relevant tests before each commit. Use Conventional Commits and do not overwrite unrelated work.
+- Update `REBEL_PROGRESS.md`, `REBEL_ROADMAP.md`, and `SECURITY.md` whenever implementation status or a security decision changes.
+

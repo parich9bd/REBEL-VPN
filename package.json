@@ -1,0 +1,14 @@
+{
+  "name": "rebel-vpn",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/**/*.test.js",
+    "validate:wg": "node infrastructure/scripts/validate-wireguard-config.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
+

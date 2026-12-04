@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+*.conf
+*.key
+*.pem
+*.p12
+node_modules/
+.DS_Store
+coverage/
+
