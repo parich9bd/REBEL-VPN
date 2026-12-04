@@ -25,5 +25,27 @@
 
 ### Next task
 
-Create a tested, authenticated control-plane foundation only after a server registration model and secret-storage boundary are designed.
+Complete Phase 02 peer lifecycle, diagnostics, and a Docker-isolated genuine tunnel test. Then create a tested, authenticated control-plane foundation only after a server registration model and secret-storage boundary are designed.
+
+## 2026-12-04 — Phase 02 core
+
+**Status:** IN PROGRESS
+
+### Completed
+
+- Audited and hardened provisioning input validation and firewall hook idempotency.
+- Added a dependency-free WireGuard core: trusted CLI key-generation adapter, strict endpoint/network/key checks, peer address allocation, registration/revocation, safe client config creation, secret redaction, and `wg show … dump` parsing.
+- Added an isolated Linux Docker integration test that requires a genuine WireGuard handshake and encrypted transfer counter.
+
+### Verification
+
+- `npm test` — PASSED: 9/9 unit tests.
+- `bash -n infrastructure/wireguard/provision-ubuntu.sh` — PASSED.
+- Docker Desktop Linux daemon is available. The first integration attempt was blocked before setup because Docker Hub denied the Ubuntu manifest request with HTTP 403. An already-local Alpine fallback began package setup but exceeded the controlled test window before a tunnel was established; its exact temporary container/network were removed. No integration result is claimed.
+
+### Remaining limitations
+
+- The core is in-memory until Phase 03; it deliberately cannot make server changes itself.
+- Client profiles are IPv4-only; IPv6 leak protection is neither implemented nor claimed.
+- Remote server, exit routing, DNS, public exit IP, Apple client, and restricted-network verification remain unverified.
 

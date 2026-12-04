@@ -18,3 +18,7 @@ Apple supports packet-tunnel providers through NetworkExtension. A production cu
 
 Oracle Cloud Always Free is the preferred candidate: Oracle documents up to 2 Ampere A1 OCPUs and 12 GB RAM across Always Free instances in the home region. It can have capacity and account-verification blockers, so it is not treated as guaranteed infrastructure. Tailscale Personal is useful for private device-to-device access or an existing-device exit node, not a public multi-user REBEL exit service. Cloudflare free web products do not supply a general-purpose VPN exit VM.
 
+## ADR-004: Core uses the WireGuard CLI boundary
+
+`src/core/wireguard.js` delegates key generation to the installed, maintained `wg` executable rather than reimplementing Curve25519. Client private keys are inputs to config creation and are never registered in the peer registry. The registry holds public keys, assigned tunnel addresses, labels, timestamps, and revocation state only. A future server-side agent can persist this model behind authenticated, audited actions.
+

@@ -15,7 +15,9 @@ REBEL does not claim a working public VPN until a remote WireGuard server has be
 ```sh
 npm test
 npm run validate:wg -- path/to/client.conf
+bash tests/integration/wireguard-tunnel.sh
 ```
 
 For the server bootstrap procedure and required human actions, see [docs/WIREGUARD_DEPLOYMENT.md](docs/WIREGUARD_DEPLOYMENT.md).
+The isolated Linux integration test is documented in [docs/LOCAL_INTEGRATION.md](docs/LOCAL_INTEGRATION.md).
 
