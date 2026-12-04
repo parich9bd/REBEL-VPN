@@ -3,3 +3,5 @@
 The native prototype uses Keychain generic-password items scoped to `com.rebelvpn.profile`, with `kSecAttrAccessibleWhenUnlockedThisDeviceOnly`. Secrets are not stored in UserDefaults, profile metadata, logs or plain files. A Keychain error aborts import; there is no fallback storage.
 
 The UI deliberately has no Connect action while no trusted Xray executable is configured. It does not set macOS proxy settings, routes, DNS, firewall rules or NetworkExtension preferences. A listener-ready local proxy is not represented as a system VPN or successful remote connection.
+
+Shared profile repository tests cover duplicate rejection, secret rollback after metadata failure, explicit credential removal and URI redaction. They use fake stores only and do not touch the user’s Keychain.

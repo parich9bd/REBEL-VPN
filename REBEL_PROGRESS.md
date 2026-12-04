@@ -1,5 +1,21 @@
 # REBEL progress
 
+## 2026-12-04 — Phase 10 shared Apple foundation
+
+**Status:** IMPLEMENTED (shared core and iOS source) / **BLOCKED** (iOS build and Packet Tunnel)
+
+### Completed
+
+- Extracted profile parsing, capability state, Keychain interfaces, profile repository and secret redaction into `packages/apple-core`; macOS now consumes the package instead of maintaining a duplicate parser.
+- Added repository-level credential lifecycle protection: duplicate detection happens before Keychain write; a metadata failure compensates by deleting the newly written secret; deletion removes the credential with its profile metadata.
+- Added a native iOS SwiftUI source workspace consuming the shared core. It shows only unavailable/validation states and includes no desktop process execution, VPN control, system settings change or auto-clipboard access.
+- Added four shared-core security tests. Shared tests and the existing macOS consumer tests pass.
+
+### Blockers
+
+- No actual Xray executable, verified release asset, iOS SDK, full Xcode, simulator, signing identity, NetworkExtension entitlement or packet-processing engine is available.
+- No iOS/macOS UI build, Packet Tunnel, VPN traffic, DNS/routing, public exit or remote profile test is claimed.
+
 ## 2026-12-04 — Phase 09 native macOS foundation
 
 **Status:** IMPLEMENTED (native core) / **BLOCKED** (Xray and full Apple tooling)

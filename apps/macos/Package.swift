@@ -4,7 +4,7 @@ import Foundation
 
 var products: [Product] = [.library(name: "RebelCore", targets: ["RebelCore"])]
 var targets: [Target] = [
-  .target(name: "RebelCore"),
+  .target(name: "RebelCore", dependencies: [.product(name: "RebelAppleCore", package: "apple-core")]),
   .testTarget(name: "RebelCoreTests", dependencies: ["RebelCore"])
 ]
 // SwiftUI macro plug-ins are supplied by full Xcode, not this host's CLT-only toolchain.
@@ -17,5 +17,6 @@ let package = Package(
   name: "REBELMacOS",
   platforms: [.macOS(.v14)],
   products: products,
+  dependencies: [.package(path: "../../packages/apple-core")],
   targets: targets
 )

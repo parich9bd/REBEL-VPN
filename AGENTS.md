@@ -13,4 +13,5 @@
 - Real connectivity status requires current handshake, encrypted traffic, routing, and DNS evidence from an authorised environment. Never use CI runners as exit nodes or change a user's system VPN/routes without explicit approval.
 - Native macOS secrets belong in Keychain with no insecure fallback; keep profile metadata separate and never log raw imported URIs.
 - Treat a local proxy listener, process start, protocol traffic and system-wide NetworkExtension tunnel as distinct evidence levels. Full Xcode, valid entitlement, signing and device evidence are required before claiming Apple VPN capability.
+- Keep shared Apple code platform-neutral: iOS must not inherit desktop process execution. A Packet Tunnel Provider must process packets with a compatible engine; do not add a success-reporting stub.
 

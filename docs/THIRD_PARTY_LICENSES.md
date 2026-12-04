@@ -12,3 +12,5 @@ Before any release, generate a machine-readable SBOM, pin versions and hashes, r
 Commercial use is not itself prohibited by GPL-3.0-or-later or MPL-2.0, but the compliance consequences depend on what is conveyed and modified. This document is an engineering decision record, not legal advice.
 
 The native macOS source links only Apple system frameworks and contains no bundled Xray/sing-box code or binary. Apple SDK and App Store terms will apply once a signed application is prepared.
+
+The shared Apple package and iOS source also bundle no third-party engine. Any future WireGuardKit, sing-box or Xray-compatible library selection needs an independent licence, source-distribution and App Store review.

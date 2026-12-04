@@ -12,6 +12,7 @@ REBEL does not claim a working public VPN until a remote WireGuard server has be
 - A Next.js management workspace integrates with that API through a same-origin, allow-listed route boundary.
 - The external-engine foundation can discover an explicit Xray path, compile strict VLESS TLS/REALITY loopback-proxy configuration, and supervise only its own local process; no engine is installed or trusted on this Mac.
 - A native macOS SwiftPM core and SwiftUI source workspace exist under `apps/macos`; core tests pass with Command Line Tools, while a signed/visual application build requires full Xcode.
+- Shared Apple security/profile code lives in `packages/apple-core`; iOS SwiftUI source is under `apps/ios`, but neither an iOS build nor Packet Tunnel capability is claimed.
 - No remote server, tunnel, Apple app, or restricted-network connectivity has been verified.
 
 ## Quick start

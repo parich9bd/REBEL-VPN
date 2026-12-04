@@ -15,3 +15,10 @@ coverage/
 
 # Swift Package Manager
 apps/macos/.build/
+packages/apple-core/.build/
+apps/ios/.build/
+/.build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.mobileprovision
