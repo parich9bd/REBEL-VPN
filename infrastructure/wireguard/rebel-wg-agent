@@ -6,6 +6,8 @@ IFACE="${1:?interface required}"; OPERATION="${2:?operation required}"
 [[ "$IFACE" =~ ^[a-zA-Z0-9_.-]{1,15}$ ]] || { echo '{"status":"ERROR"}'; exit 64; }
 STATE_DIR="/etc/rebel-vpn"; PEERS_FILE="$STATE_DIR/${IFACE}.peers"
 mkdir -p -m 700 "$STATE_DIR"; touch "$PEERS_FILE"; chmod 600 "$PEERS_FILE"
+exec 9>"$STATE_DIR/${IFACE}.lock"
+flock -x 9
 key_valid(){ [[ "$1" =~ ^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$ ]]; }
 address_valid(){ [[ "$1" =~ ^10\.([0-9]{1,3}\.){2}[0-9]{1,3}/32$ ]]; }
 read_field(){ sed -n "s/.*\"$1\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\".*/\1/p" | head -n1; }

@@ -13,6 +13,8 @@
     "dev:web": "npm --workspace @rebel/web run dev",
     "build:web": "npm run build --workspace @rebel/web",
     "typecheck:web": "npm run typecheck --workspace @rebel/web",
+    "doctor": "node scripts/doctor.js",
+    "assemble:client-config": "node scripts/assemble-client-config.js",
     "validate:wg": "node infrastructure/scripts/validate-wireguard-config.js"
   },
   "engines": {
