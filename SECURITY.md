@@ -9,7 +9,8 @@ Protect device private keys, VPN configurations, management sessions, and server
 - WireGuard keys are generated only on the server with `umask 077` and stored mode `0600`.
 - Secret-bearing file patterns and `.env` are ignored by Git.
 - Provisioning validates operator-controlled interface, port, network, address, and DNS inputs before placing them in `wg-quick` hook commands; firewall hooks are idempotent.
-- No management HTTP API exists yet; consequently no privileged network operation is internet-exposed.
+- The management API is loopback-only by default, uses HMAC-indexed opaque HttpOnly sessions, `SameSite=Strict` cookies, CSRF tokens, generic login errors, a bounded login rate limit, and sanitised audit metadata.
+- The API has no arbitrary command route and defaults to an explicitly unavailable infrastructure adapter.
 
 ## Required before a control plane ships
 
@@ -21,6 +22,10 @@ Protect device private keys, VPN configurations, management sessions, and server
 ## Known network policy
 
 The generated initial client profile is IPv4-only (`0.0.0.0/0`). This avoids pretending to provide IPv6 protection; an IPv6-capable client can still use its normal IPv6 path. IPv6 traffic policy and leak testing remain required work before a full-tunnel privacy claim.
+
+## Database and authentication limits
+
+SQLite migrations are versioned and never reset an existing database. Node's bundled SQLite module is currently labelled experimental by Node 24; it is used to avoid an unreviewed native dependency for this single-owner MVP. Treat a Node SQLite stability change as a release blocker and reassess before production deployment.
 
 ## Reporting
 

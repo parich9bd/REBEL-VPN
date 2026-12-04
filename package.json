@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/**/*.test.js",
+    "test": "NODE_ENV=test node --test tests/**/*.test.js",
+    "start:api": "node src/server/index.js",
     "validate:wg": "node infrastructure/scripts/validate-wireguard-config.js"
   },
   "engines": {

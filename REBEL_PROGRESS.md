@@ -41,11 +41,34 @@ Complete Phase 02 peer lifecycle, diagnostics, and a Docker-isolated genuine tun
 
 - `npm test` — PASSED: 9/9 unit tests.
 - `bash -n infrastructure/wireguard/provision-ubuntu.sh` — PASSED.
-- Docker Desktop Linux daemon is available. The first integration attempt was blocked before setup because Docker Hub denied the Ubuntu manifest request with HTTP 403. An already-local Alpine fallback began package setup but exceeded the controlled test window before a tunnel was established; its exact temporary container/network were removed. No integration result is claimed.
+- Docker Desktop Linux daemon is available. The first integration attempt was blocked before setup because Docker Hub denied the Ubuntu manifest request with HTTP 403. Read-only probes to Docker's official registry `/v2/` and token service also returned HTTP 403 while DNS and HTTPS completed, indicating a registry policy/proxy restriction rather than DNS/TLS failure. An already-local Alpine fallback began package setup but exceeded the controlled test window before a tunnel was established; its exact temporary container/network were removed. No integration result is claimed.
 
 ### Remaining limitations
 
 - The core is in-memory until Phase 03; it deliberately cannot make server changes itself.
 - Client profiles are IPv4-only; IPv6 leak protection is neither implemented nor claimed.
 - Remote server, exit routing, DNS, public exit IP, Apple client, and restricted-network verification remain unverified.
+
+## 2026-12-04 — Phase 03 management backend
+
+**Status:** IN PROGRESS
+
+### Completed
+
+- Added versioned SQLite migration storage for owners, sessions, servers, devices, and sanitised audit events.
+- Implemented a loopback-only single-owner management API with password hashing, opaque HMAC-indexed sessions, HttpOnly/SameSite cookies, CSRF protection, expiry, logout, and bounded login failure rate limiting.
+- Implemented server/device API contracts, database uniqueness constraints, explicit peer lifecycle states, and a default unavailable infrastructure adapter.
+- Added a test-only adapter that is rejected outside `NODE_ENV=test`; it never represents real VPN connectivity.
+- Fixed Core key generation: the previous `execFile` approach could not reliably pipe the generated private key to `wg pubkey`; the adapter now uses argument-only `spawn` with a five-second timeout.
+
+### Verification
+
+- `npm test` — PASSED: 16 tests when loopback networking is enabled outside the workspace sandbox.
+- The ordinary sandbox rejects temporary localhost listeners with `EPERM`; this is an execution-environment limitation.
+
+### Remaining limitations
+
+- No actual privileged WireGuard server adapter is configured; API monitoring returns explicit `UNAVAILABLE` state.
+- Node 24 marks its bundled SQLite API experimental; reassess before production release.
+- Remote VPN, Docker tunnel integration, IPv6 safety, DNS leakage, and Apple-client verification remain unverified.
 

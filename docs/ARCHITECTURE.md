@@ -22,3 +22,7 @@ Oracle Cloud Always Free is the preferred candidate: Oracle documents up to 2 Am
 
 `src/core/wireguard.js` delegates key generation to the installed, maintained `wg` executable rather than reimplementing Curve25519. Client private keys are inputs to config creation and are never registered in the peer registry. The registry holds public keys, assigned tunnel addresses, labels, timestamps, and revocation state only. A future server-side agent can persist this model behind authenticated, audited actions.
 
+## ADR-005: Single-process local management backend
+
+The initial control plane is a dependency-minimal Node HTTP service with versioned routes and SQLite. It is intentionally loopback-bound, single-owner, and default-deny for infrastructure work. The SQLite schema enforces unique public keys and `(server_id, assigned_ip)` pairs. Provisioning records `PENDING` before adapter execution, reaches `ACTIVE` only after success, and records `FAILED` or `REVOCATION_PENDING` on a truthful failure path. A future privileged server agent must expose a narrow authenticated protocol, not generic shell execution.
+
