@@ -10,9 +10,18 @@ WG_ADDRESS="${WG_ADDRESS:-10.8.0.1/24}"
 WG_DNS="${WG_DNS:-1.1.1.1}"
 
 [[ "$(id -u)" -eq 0 ]] || { echo 'Run as root.' >&2; exit 1; }
+valid_ipv4() {
+  local address="$1" octet
+  [[ "$address" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]] || return 1
+  IFS=. read -r -a octets <<< "$address"
+  for octet in "${octets[@]}"; do (( 10#$octet <= 255 )) || return 1; done
+}
 [[ "$WG_INTERFACE" =~ ^[a-zA-Z0-9_.-]{1,15}$ ]] || { echo 'Unsafe interface name.' >&2; exit 1; }
 [[ "$WG_PORT" =~ ^[0-9]{1,5}$ ]] && (( WG_PORT >= 1 && WG_PORT <= 65535 )) || { echo 'Invalid WG_PORT.' >&2; exit 1; }
-[[ "$WG_NETWORK" =~ ^10\. ]] || { echo 'WG_NETWORK must use RFC1918 10/8 space.' >&2; exit 1; }
+[[ "$WG_NETWORK" =~ ^10\.([0-9]{1,3}\.){2}0/24$ ]] && valid_ipv4 "${WG_NETWORK%/24}" || { echo 'WG_NETWORK must be an aligned RFC1918 10/8 /24 CIDR.' >&2; exit 1; }
+[[ "$WG_ADDRESS" =~ ^10\.([0-9]{1,3}\.){2}[0-9]{1,3}/24$ ]] && valid_ipv4 "${WG_ADDRESS%/24}" || { echo 'WG_ADDRESS must be an RFC1918 IPv4 CIDR.' >&2; exit 1; }
+[[ "${WG_ADDRESS%.*}" == "${WG_NETWORK%/24}" ]] || { echo 'WG_ADDRESS must belong to WG_NETWORK.' >&2; exit 1; }
+valid_ipv4 "$WG_DNS" || { echo 'WG_DNS must be an IPv4 address.' >&2; exit 1; }
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
@@ -40,8 +49,8 @@ Address = ${WG_ADDRESS}
 ListenPort = ${WG_PORT}
 PrivateKey = ${PRIVATE_KEY}
 SaveConfig = false
-PostUp = iptables -A FORWARD -i %i -j ACCEPT; iptables -A FORWARD -o %i -j ACCEPT; iptables -t nat -A POSTROUTING -s ${WG_NETWORK} -o ${UPLINK} -j MASQUERADE
-PostDown = iptables -D FORWARD -i %i -j ACCEPT; iptables -D FORWARD -o %i -j ACCEPT; iptables -t nat -D POSTROUTING -s ${WG_NETWORK} -o ${UPLINK} -j MASQUERADE
+PostUp = iptables -C FORWARD -i %i -j ACCEPT 2>/dev/null || iptables -A FORWARD -i %i -j ACCEPT; iptables -C FORWARD -o %i -j ACCEPT 2>/dev/null || iptables -A FORWARD -o %i -j ACCEPT; iptables -t nat -C POSTROUTING -s ${WG_NETWORK} -o ${UPLINK} -j MASQUERADE 2>/dev/null || iptables -t nat -A POSTROUTING -s ${WG_NETWORK} -o ${UPLINK} -j MASQUERADE
+PostDown = iptables -D FORWARD -i %i -j ACCEPT 2>/dev/null || true; iptables -D FORWARD -o %i -j ACCEPT 2>/dev/null || true; iptables -t nat -D POSTROUTING -s ${WG_NETWORK} -o ${UPLINK} -j MASQUERADE 2>/dev/null || true
 EOF
 chmod 600 "/etc/wireguard/${WG_INTERFACE}.conf"
 
