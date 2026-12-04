@@ -14,6 +14,7 @@ REBEL does not claim a working public VPN until a remote WireGuard server has be
 - A native macOS SwiftPM core and SwiftUI source workspace exist under `apps/macos`; core tests pass with Command Line Tools, while a signed/visual application build requires full Xcode.
 - Shared Apple security/profile code lives in `packages/apple-core`; iOS SwiftUI source is under `apps/ios`, but neither an iOS build nor Packet Tunnel capability is claimed.
 - Subscription content can be validated locally with strict size, format and duplicate controls. Network subscription refresh remains disabled pending a destination-pinned HTTPS transport.
+- A destination-pinned HTTPS transport foundation is present and unit-tested; application refresh remains disabled until controlled TLS and credential-storage verification complete.
 - No remote server, tunnel, Apple app, or restricted-network connectivity has been verified.
 
 ## Quick start

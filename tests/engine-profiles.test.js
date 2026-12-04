@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { compileSingBoxVlessOutbound, ConnectionProfileError, parseConnectionProfile, redactProfile } from '../src/engine/profiles.js';
 import { ConnectionState, isConnectionEvidence, nextConnectionState } from '../src/engine/lifecycle.js';
 import { decodeSubscriptionContent, parseSubscriptionContent, previewSubscriptionContent, SubscriptionLifecycle, SubscriptionRefreshState, validateSubscriptionUrl } from '../src/engine/subscriptions.js';
+import { resolvePublicDestination } from '../src/engine/subscription-transport.js';
 
 const vless = 'vless://123e4567-e89b-42d3-a456-426614174000@edge.example.com:443?security=reality&type=grpc&pbk=public-key&sni=cdn.example.com&serviceName=grpc#ignored';
 
@@ -52,4 +53,10 @@ test('subscription refresh lifecycle is transactional and does not imply connect
   const result = lifecycle.complete(previewSubscriptionContent(`${vless}\n${vless}`));
   assert.equal(result.refreshState, SubscriptionRefreshState.PARTIALLY_SUCCEEDED); assert.equal(result.duplicateProfileCount, 1);
   assert.throws(() => lifecycle.complete({ valid: 1 }), ConnectionProfileError);
+});
+
+test('subscription transport rejects mixed or private DNS answers before connecting', async () => {
+  await assert.rejects(resolvePublicDestination('profiles.example', async () => [{ address: '8.8.8.8', family: 4 }, { address: '127.0.0.1', family: 4 }]), ConnectionProfileError);
+  await assert.rejects(resolvePublicDestination('profiles.example', async () => [{ address: 'fc00::1', family: 6 }]), ConnectionProfileError);
+  assert.equal(await resolvePublicDestination('profiles.example', async () => [{ address: '8.8.8.8', family: 4 }]), '8.8.8.8');
 });

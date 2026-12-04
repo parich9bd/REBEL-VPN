@@ -15,5 +15,6 @@
 | 09 — Native macOS foundation | IMPLEMENTED (core) / BLOCKED (SwiftUI build) | SwiftPM core, strict native VLESS import, Keychain secret boundary, state controller and SwiftUI source are present. Core tests pass; full Xcode, signing and UI build are unavailable. |
 | 10 — Shared Apple foundation | IMPLEMENTED (shared core/iOS source) / BLOCKED (Apple builds) | Shared Swift package is consumed by macOS and declared by iOS. iOS source and Packet Tunnel architecture exist; Xcode, iOS SDK, signing, engine and entitlement verification remain blocked. |
 | 11 — Subscription hardening | IMPLEMENTED (offline pipeline) / BLOCKED (network fetch) | Strict URL preflight, bounded decoder, redacted preview, duplicate identity and refresh lifecycle exist. Destination-pinned HTTPS transport and authorised refresh are intentionally disabled. |
+| 12 — Operational verification | IN PROGRESS | Destination-pinned HTTPS transport is implemented and unit-tested; genuine Xray, controlled proxy traffic, native builds and remote connectivity remain blocked. |
 | 09–10 — Hardening, production | NOT STARTED | Add only after runtime and threat-model verification. |
 

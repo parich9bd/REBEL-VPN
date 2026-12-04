@@ -5,6 +5,6 @@
 | URL preflight policy | VERIFIED | Unit coverage rejects HTTPS violations and private IPv4/IPv6 targets. |
 | Base64/plain-list decoding | VERIFIED | Unit coverage checks valid, malformed and bounded input paths. |
 | Preview and duplicate accounting | VERIFIED | Unit coverage checks redaction and lifecycle accounting. |
-| Destination-pinned HTTPS transport | NOT IMPLEMENTED | No safe platform transport is selected yet. |
-| DNS rebinding defence during fetch | NOT IMPLEMENTED | Requires the transport above. |
-| Real subscription refresh | BLOCKED | No authorised source or verified transport exists. |
+| Destination-pinned HTTPS transport | IMPLEMENTED / unit-tested | Resolver rejects mixed/private answers; fixed lookup and remote-socket comparison are implemented. |
+| DNS rebinding defence during fetch | IMPLEMENTED / unit-tested | Connection uses the selected validated address; actual external TLS fixture remains unverified. |
+| Real subscription refresh | BLOCKED | No authorised source, persistent credential store or controlled TLS fixture exists. |

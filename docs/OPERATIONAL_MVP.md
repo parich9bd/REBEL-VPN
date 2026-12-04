@@ -1,0 +1,7 @@
+# Operational MVP
+
+The local-proxy MVP is **BLOCKED**. REBEL has compiler and owned-process foundations but no trusted Xray executable, no engine-native validation evidence and no controlled VLESS traffic evidence. It must not be described as an operational VPN or proxy.
+
+The safe current workflow is offline only: validate an authorised profile through the parser, inspect `npm run doctor`, and keep all profile secrets out of command-line arguments and browser storage. Do not start a runtime until a verified executable and local test harness are available.
+
+When an official Xray macOS arm64 asset is supplied, the next operator workflow is: verify the published checksum/signature and architecture; configure its absolute path; run engine discovery and native validation using a mode-0600 temporary config; run a controlled local server/client test; then verify cleanup. No remote endpoint is required for that controlled test.

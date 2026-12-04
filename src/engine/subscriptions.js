@@ -6,6 +6,7 @@ export const SubscriptionRefreshState = Object.freeze({ IDLE: 'IDLE', REFRESHING
 const MAX_BYTES = 1_048_576; const MAX_PROFILES = 200; const MAX_PROFILE_BYTES = 32_768;
 const privateIpv4 = (ip) => /^(0\.|10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip);
 const blockedIp = (value) => { const family = isIP(value); if (family === 4) return privateIpv4(value) || /^22[4-9]\.|^23\d\.|^255\./.test(value); if (family === 6) { const v = value.toLowerCase(); return v === '::' || v === '::1' || v.startsWith('fe80:') || v.startsWith('fc') || v.startsWith('fd') || v.startsWith('ff') || v.startsWith('::ffff:127.') || v.startsWith('::ffff:10.') || v.startsWith('::ffff:192.168.'); } return false; };
+export const isPublicSubscriptionAddress = (address) => Boolean(isIP(address)) && !blockedIp(address);
 const blockedHost = (host) => { const normalized = host.replace(/^\[|\]$/g, ''); return normalized === 'localhost' || normalized.endsWith('.localhost') || normalized.endsWith('.local') || blockedIp(normalized); };
 export const validateSubscriptionUrl = (input) => { let url; try { url = new URL(input); } catch { throw new ConnectionProfileError('invalid subscription URL'); } if (url.protocol !== 'https:' || url.username || url.password || !url.hostname || blockedHost(url.hostname.toLowerCase())) throw new ConnectionProfileError('subscription URL is not permitted'); return url.toString(); };
 export const subscriptionHostname = (input) => new URL(validateSubscriptionUrl(input)).hostname.toLowerCase();

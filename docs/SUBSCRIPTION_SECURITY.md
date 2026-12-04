@@ -4,4 +4,6 @@ Subscription network fetching is disabled. The implemented import pipeline accep
 
 Subscription URLs, if later stored by a native client, are credentials. URL validation allows HTTPS only and rejects userinfo, localhost/local domains, private IPv4, loopback, link-local, multicast, unspecified, IPv6 loopback, ULA, link-local and IPv4-mapped private/loopback forms. This is a preflight policy, not DNS-rebinding protection by itself.
 
-Actual fetch remains blocked until a transport can resolve each hop, reject mixed/private answers, pin the approved destination while retaining TLS SNI/hostname verification, disable implicit redirects and revalidate every explicit redirect. Proxy environment variables must not silently alter that transport.
+`fetchPinnedSubscription` now resolves all answers before connection, rejects mixed/private sets, pins the selected public IP through Node's `lookup` callback, preserves the original hostname for SNI/certificate verification, disables an HTTP agent and accepts identity encoding only. It checks the connected socket address and rejects implicit redirects rather than forwarding URL credentials.
+
+Controlled TLS integration, explicit authorised redirect handling and persistent native credential storage remain required before manual refresh is enabled in an application workflow.

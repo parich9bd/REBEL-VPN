@@ -1,5 +1,13 @@
 # REBEL progress
 
+## 2026-12-04 — Phase 12 operational verification
+
+**Status:** IMPLEMENTED (subscription transport unit boundary) / **BLOCKED** (connection MVP)
+
+- Added a Node HTTPS transport that resolves all DNS answers, rejects private/mixed answers, pins a validated address via custom lookup, preserves TLS hostname/SNI, checks remote socket address, disables implicit redirects and caps identity-encoded responses.
+- Added unit coverage for mixed/private DNS rejection. No external request or controlled TLS integration test was made.
+- Recorded exact operational blockers and the real local-proxy verification sequence. Genuine Xray execution and traffic remain unavailable.
+
 ## 2026-12-04 — Phase 11 subscription hardening
 
 **Status:** IMPLEMENTED (offline import pipeline) / **BLOCKED** (real fetching)

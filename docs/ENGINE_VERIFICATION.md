@@ -10,3 +10,5 @@
 | System-wide VPN | NOT IMPLEMENTED | Requires supported native networking implementation. |
 
 The Phase 09 native core test suite is separate from this table: it verifies profile parsing and evidence-state behaviour, not the Xray executable or a network protocol path.
+
+Phase 12 did not alter engine evidence: no genuine Xray asset, native validation or controlled proxy traffic is available.
