@@ -8,6 +8,7 @@
 node_modules/
 .next/
 apps/*/.next/
+*.tsbuildinfo
 .DS_Store
 coverage/
 
