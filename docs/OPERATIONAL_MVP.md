@@ -5,3 +5,5 @@ The local-proxy MVP is **BLOCKED**. REBEL has compiler and owned-process foundat
 The safe current workflow is offline only: validate an authorised profile through the parser, inspect `npm run doctor`, and keep all profile secrets out of command-line arguments and browser storage. Do not start a runtime until a verified executable and local test harness are available.
 
 When an official Xray macOS arm64 asset is supplied, the next operator workflow is: verify the published checksum/signature and architecture; configure its absolute path; run engine discovery and native validation using a mode-0600 temporary config; run a controlled local server/client test; then verify cleanup. No remote endpoint is required for that controlled test.
+
+The current official target is GitHub release `v26.11.9`, asset `Xray-macos-arm64-v8a.zip`. Verify SHA-256 against `233f0c66681cd0726f81a6b2b6ed6a5710869e312047b522e46ed53035bebd26` before extraction or execution. A failed transfer must be deleted rather than retried as an executable.

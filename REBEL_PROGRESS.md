@@ -1,5 +1,13 @@
 # REBEL progress
 
+## 2026-12-04 — Operational Recovery Sprint
+
+**Status:** BLOCKED (trusted runtime acquisition)
+
+- Queried the official GitHub release API and identified Xray `v26.11.9` macOS arm64 asset plus published SHA-256.
+- Bounded official HTTPS download produced an incomplete/invalid archive with a non-matching SHA-256. It was never extracted or executed and the exact temporary directory was removed.
+- Therefore engine-native validation, local VLESS traffic, SOCKS verification and runtime cleanup remain unverified. Subscription TLS integration remains unverified because production policy deliberately blocks loopback fixtures.
+
 ## 2026-12-04 — Phase 12 operational verification
 
 **Status:** IMPLEMENTED (subscription transport unit boundary) / **BLOCKED** (connection MVP)

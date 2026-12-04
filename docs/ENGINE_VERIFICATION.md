@@ -12,3 +12,5 @@
 The Phase 09 native core test suite is separate from this table: it verifies profile parsing and evidence-state behaviour, not the Xray executable or a network protocol path.
 
 Phase 12 did not alter engine evidence: no genuine Xray asset, native validation or controlled proxy traffic is available.
+
+Recovery Sprint acquisition evidence: GitHub's official latest-release API returned `v26.11.9` and the macOS arm64 asset digest above. The downloaded archive did not match that digest and was not a valid ZIP, so it was removed without execution. Genuine Xray verification remains blocked.

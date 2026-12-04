@@ -4,4 +4,6 @@ Synthetic runtime tests verify only process ownership, temporary file cleanup, l
 
 The genuine verification sequence is blocked pending a trusted Xray binary: run `xray version`; verify expected architecture; run native configuration validation; start a local Xray server with synthetic credentials and a local HTTP origin; start the REBEL client SOCKS proxy; make an HTTP request through the proxy; use invalid credentials as a negative control; stop both owned processes; confirm their private temporary directories were removed.
 
+The Recovery Sprint attempted official Xray acquisition but rejected a truncated/invalid ZIP at the checksum stage. No genuine runtime, client, server, SOCKS listener or traffic test was run.
+
 This verifies application-level proxy traffic only. It does not verify DNS routing for other applications, system-wide VPN, a public exit or NetworkExtension.
