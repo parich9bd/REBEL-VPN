@@ -7,3 +7,5 @@ For the current web application, import and connect controls remain intentionall
 The current parser rejects unknown VLESS parameters rather than silently downgrading the user’s intent. REALITY requires `pbk`; WebSocket requires a path. Imported WireGuard text must contain both Interface and Peer material. This is a compatibility floor, not a claim that all provider-generated profiles work.
 
 An Xray configuration may be compiled in memory only after this validation. Compilation does not persist a raw URI, does not activate the profile and does not make an engine available.
+
+Subscription previews pass through the same parser and show only redacted material. A successful preview never activates a profile or changes connection state.

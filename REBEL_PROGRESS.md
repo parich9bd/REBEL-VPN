@@ -1,5 +1,13 @@
 # REBEL progress
 
+## 2026-12-04 — Phase 11 subscription hardening
+
+**Status:** IMPLEMENTED (offline import pipeline) / **BLOCKED** (real fetching)
+
+- Added bounded plaintext/Base64 subscription decoding, strict preview parsing, internal duplicate identity, sanitised profile preview and explicit refresh state accounting.
+- Hardened URL preflight against credentialed HTTP URLs and local/private IPv4/IPv6 destination forms.
+- Kept HTTP fetching disabled: URL checks alone cannot prevent DNS rebinding or pin the connection destination while retaining TLS hostname checks.
+
 ## 2026-12-04 — Phase 10 shared Apple foundation
 
 **Status:** IMPLEMENTED (shared core and iOS source) / **BLOCKED** (iOS build and Packet Tunnel)

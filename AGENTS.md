@@ -14,4 +14,5 @@
 - Native macOS secrets belong in Keychain with no insecure fallback; keep profile metadata separate and never log raw imported URIs.
 - Treat a local proxy listener, process start, protocol traffic and system-wide NetworkExtension tunnel as distinct evidence levels. Full Xcode, valid entitlement, signing and device evidence are required before claiming Apple VPN capability.
 - Keep shared Apple code platform-neutral: iOS must not inherit desktop process execution. A Packet Tunnel Provider must process packets with a compatible engine; do not add a success-reporting stub.
+- Keep subscription refresh disabled unless the selected transport validates and pins every resolved destination while preserving TLS hostname verification across redirects.
 

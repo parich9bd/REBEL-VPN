@@ -5,3 +5,5 @@ The native prototype uses Keychain generic-password items scoped to `com.rebelvp
 The UI deliberately has no Connect action while no trusted Xray executable is configured. It does not set macOS proxy settings, routes, DNS, firewall rules or NetworkExtension preferences. A listener-ready local proxy is not represented as a system VPN or successful remote connection.
 
 Shared profile repository tests cover duplicate rejection, secret rollback after metadata failure, explicit credential removal and URI redaction. They use fake stores only and do not touch the user’s Keychain.
+
+The macOS source does not fetch subscriptions. It can only surface explicit import validation until a secure destination-pinned transport is available.

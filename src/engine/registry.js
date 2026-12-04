@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 
 export const EngineStatus = Object.freeze({ NOT_INSTALLED: 'NOT_INSTALLED', AVAILABLE: 'AVAILABLE', INCOMPATIBLE: 'INCOMPATIBLE', BLOCKED: 'BLOCKED', UNAVAILABLE: 'UNAVAILABLE' });
 
-const run = (executable, args, timeoutMs = 3_000) => new Promise((resolve) => {
+const run = (executable, args, timeoutMs = 5_000) => new Promise((resolve) => {
   const child = spawn(executable, args, { shell: false, stdio: ['ignore', 'pipe', 'pipe'], env: { PATH: process.env.PATH ?? '' } });
   let output = ''; let timedOut = false;
   const timer = setTimeout(() => { timedOut = true; child.kill('SIGTERM'); }, timeoutMs);

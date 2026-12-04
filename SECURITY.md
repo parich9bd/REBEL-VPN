@@ -17,6 +17,7 @@ Protect device private keys, VPN configurations, management sessions, and server
 - External profile secrets remain outside the management SQLite database and API. The prototype has no browser secret import or engine execution endpoint.
 - The native macOS core uses Keychain items with `WhenUnlockedThisDeviceOnly`; failure prevents import rather than falling back to plain storage. The unbuilt SwiftUI shell does not yet persist non-secret profile metadata.
 - Apple profile lifecycle is now shared: duplicate detection precedes secret write, metadata-save failures roll back the new secret, and explicit deletion removes the linked credential. Shared code has no desktop process or NetworkExtension control path.
+- Subscription import is offline-only. It applies strict size/format limits, redacts previews and rejects local/private URL forms, but cannot be treated as DNS-rebinding-safe fetching. No subscription URL is stored by the management backend or forwarded through its API.
 
 ## Required before a control plane ships
 

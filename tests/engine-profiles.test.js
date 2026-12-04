@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { compileSingBoxVlessOutbound, ConnectionProfileError, parseConnectionProfile, redactProfile } from '../src/engine/profiles.js';
 import { ConnectionState, isConnectionEvidence, nextConnectionState } from '../src/engine/lifecycle.js';
-import { parseSubscriptionContent, validateSubscriptionUrl } from '../src/engine/subscriptions.js';
+import { decodeSubscriptionContent, parseSubscriptionContent, previewSubscriptionContent, SubscriptionLifecycle, SubscriptionRefreshState, validateSubscriptionUrl } from '../src/engine/subscriptions.js';
 
 const vless = 'vless://123e4567-e89b-42d3-a456-426614174000@edge.example.com:443?security=reality&type=grpc&pbk=public-key&sni=cdn.example.com&serviceName=grpc#ignored';
 
@@ -35,4 +35,21 @@ test('subscription URLs and content are bounded, HTTPS-only, and deduplicated', 
   assert.throws(() => validateSubscriptionUrl('https://127.0.0.1/list'), ConnectionProfileError);
   assert.equal(parseSubscriptionContent(`${vless}\n${vless}`).length, 1);
   assert.throws(() => parseSubscriptionContent('x'.repeat(64), 32), ConnectionProfileError);
+});
+
+test('subscription import rejects private IPv6 and safely previews base64 content', () => {
+  assert.throws(() => validateSubscriptionUrl('https://[::1]/list'), ConnectionProfileError);
+  assert.throws(() => validateSubscriptionUrl('https://[fc00::1]/list'), ConnectionProfileError);
+  const encoded = Buffer.from(`${vless}\nnot-a-profile`).toString('base64url');
+  const preview = previewSubscriptionContent(encoded);
+  assert.equal(decodeSubscriptionContent(encoded).includes('vless://'), true);
+  assert.equal(preview.valid, 1); assert.equal(preview.invalid, 1); assert.equal(preview.preview[0].secret.uuid, '[redacted]');
+});
+
+test('subscription refresh lifecycle is transactional and does not imply connectivity', () => {
+  const lifecycle = new SubscriptionLifecycle({ id: 'subscription-1' }); lifecycle.begin();
+  assert.equal(lifecycle.metadata.refreshState, SubscriptionRefreshState.REFRESHING);
+  const result = lifecycle.complete(previewSubscriptionContent(`${vless}\n${vless}`));
+  assert.equal(result.refreshState, SubscriptionRefreshState.PARTIALLY_SUCCEEDED); assert.equal(result.duplicateProfileCount, 1);
+  assert.throws(() => lifecycle.complete({ valid: 1 }), ConnectionProfileError);
 });
