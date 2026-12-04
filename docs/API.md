@@ -19,6 +19,7 @@ The owner variables are only used if the database contains no users. In producti
 - `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`
 - `GET|POST /api/v1/servers`, `GET|PATCH /api/v1/servers/:id`
 - `GET /api/v1/servers/:id/health`, `GET /api/v1/servers/:id/peers`
+- `GET /api/v1/servers/:id/reconciliation`
 - `GET|POST /api/v1/devices`, `GET /api/v1/devices/:id`
 - `POST /api/v1/devices/:id/revoke`, `GET /api/v1/devices/:id/statistics`
 - `GET /api/v1/audit-events`
@@ -30,3 +31,5 @@ After login, send the session cookie and `x-csrf-token` returned by login for ev
 The default adapter is deliberately unconfigured. Device creation then records `FAILED` and returns `503 INFRASTRUCTURE_UNAVAILABLE`; it never claims a peer was provisioned. `ControlledTestAdapter` exists solely for automated tests and application startup rejects it outside `NODE_ENV=test`.
 
 No endpoint accepts commands, private keys, or raw WireGuard configuration. Production server agents remain a future, least-privilege integration.
+
+When `REBEL_INFRA_MODE=ssh` is configured, the adapter calls only the fixed server-agent operations over strict OpenSSH host-key verification. See [INFRASTRUCTURE.md](INFRASTRUCTURE.md).

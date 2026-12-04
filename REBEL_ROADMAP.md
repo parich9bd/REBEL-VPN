@@ -5,7 +5,8 @@
 | 00 — Repository and environment | IMPLEMENTED | Repository, safeguards, docs, and local tests exist. |
 | 01 — Feasibility | IMPLEMENTED | Current official-source decisions and explicit blockers documented. |
 | 02 — VPN core | IN PROGRESS | Core peer lifecycle, config generation, validation and local Linux tunnel integration are implemented; remote exit verification remains blocked. |
-| 03 — Control plane | IN PROGRESS | Local single-owner API, versioned SQLite migration, authentication, lifecycle persistence, and unconfigured-infrastructure handling are implemented and tested. A real least-privilege server agent is still required. |
+| 03 — Control plane | IN PROGRESS | Local single-owner API, versioned SQLite migration, authentication, lifecycle persistence, and SSH-restricted infrastructure mode are implemented. Remote agent installation and connectivity evidence remain blocked. |
+| 05 — Infrastructure engine | IMPLEMENTED | Strict SSH adapter, restricted remote WireGuard agent, persistent peer store, reconciliation, and onboarding documentation are implemented and tested. Real-server deployment is BLOCKED pending an authorised host. |
 | 04 — Web application | IMPLEMENTED | Next.js management workspace, secure same-origin API integration, EN/FA direction support, server/device lifecycle UI, diagnostics and audit views are implemented and locally verified. Remote VPN functionality remains separate. |
 | 05/06 — Apple clients | BLOCKED | Full Xcode, valid signing/capabilities, and physical device evidence are required. |
 | 07–10 — Protocols, hardening, production | NOT STARTED | Add only after WireGuard evidence and threat-model review. |

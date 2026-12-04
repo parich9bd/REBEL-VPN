@@ -97,3 +97,24 @@ Complete Phase 02 peer lifecycle, diagnostics, and a Docker-isolated genuine tun
 - The UI accurately shows the unconfigured adapter and cannot create a VPN connection. No real tunnel, remote server, DNS route, exit IP, handshake, traffic measurement, IPv6 leak protection or kill switch is verified.
 - End-to-end browser automation for authenticated workflows is not included; API integration covers those backend workflows.
 
+## 2026-12-04 — Phase 05 infrastructure engine
+
+**Status:** IMPLEMENTED (code) / **BLOCKED** (real deployment)
+
+### Completed
+
+- Added a native OpenSSH adapter with strict host-key checking, fingerprint verification against dedicated `known_hosts`, fixed remote command arguments, bounded connection/command timeouts, and identity permission checks.
+- Added a root-owned restricted WireGuard agent, narrow sudoers installation, persistent peer state, restart restore unit, health/inventory operations, and non-destructive reconciliation.
+- Added SSH management metadata migration and an explicit reconciliation API endpoint.
+- Added security tests for invalid hosts, host-key mismatch, fixed remote operation arguments, and drift reporting.
+
+### Verification
+
+- `npm test` — PASSED: 22/22 after the initial syntax defect in the new subprocess failure path was fixed.
+- `bash -n infrastructure/wireguard/rebel-wg-agent infrastructure/wireguard/install-rebel-agent.sh` — PASSED.
+
+### Remaining limitations
+
+- No authorised remote server, SSH identity, verified host key, or remote agent installation exists in this workspace. No SSH session, peer provisioning, handshake, routing, DNS, public exit IP, or traffic counter is verified.
+- Docker registry policy/proxy restriction continues to block the existing Linux WireGuard integration attempt.
+

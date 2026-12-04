@@ -6,7 +6,7 @@ const allowed = new Set([
 ]);
 const isAllowed = (path: string[], method: string) => allowed.has(path.join('/'))
   || (path.length === 2 && path[0] === 'servers' && method === 'GET')
-  || (path.length === 3 && path[0] === 'servers' && ['health', 'peers'].includes(path[2]) && method === 'GET')
+  || (path.length === 3 && path[0] === 'servers' && ['health', 'peers', 'reconciliation'].includes(path[2]) && method === 'GET')
   || (path.length === 2 && path[0] === 'devices' && method === 'GET')
   || (path.length === 3 && path[0] === 'devices' && ['revoke', 'statistics'].includes(path[2]));
 async function proxy(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {

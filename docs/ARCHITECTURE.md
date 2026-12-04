@@ -30,3 +30,7 @@ The initial control plane is a dependency-minimal Node HTTP service with version
 
 The Next.js application exposes an allow-listed Route Handler for actual management API paths, forwarding the opaque HttpOnly cookie and CSRF header while keeping the loopback backend address server-side. A lightweight Next proxy performs an optimistic missing-cookie redirect only; it is not an authorisation authority. The backend's `/auth/me` remains authoritative for invalid or expired sessions.
 
+## ADR-007: SSH-restricted infrastructure agent
+
+The API remains unprivileged and talks to an authorised WireGuard host through native OpenSSH. Strict host-key checking and an explicit per-server fingerprint prevent trust-on-first-use. The remote command is a fixed root-owned agent exposed through a narrow sudoers rule; it validates public keys and addresses and has no command-execution operation. Peer state is persisted on the remote host and reapplied through a systemd restore unit. Reconciliation reports drift but cannot auto-delete remote peers.
+

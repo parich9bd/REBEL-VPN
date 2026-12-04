@@ -1,6 +1,6 @@
 'use client';
 export type ApiError = { error?: { code?: string } };
-export type Server = { id: string; name: string; country_code: string; region: string; endpoint: string; public_key: string; vpn_subnet: string; protocol: 'WIREGUARD'; enabled: number; last_health_check: string | null; created_at: string };
+export type Server = { id: string; name: string; country_code: string; region: string; endpoint: string; public_key: string; vpn_subnet: string; protocol: 'WIREGUARD'; enabled: number; last_health_check: string | null; created_at: string; management_host?: string | null; ssh_port?: number | null; management_user?: string | null; host_key_fingerprint?: string | null; wireguard_interface?: string | null };
 export type Device = { id: string; name: string; platform: 'IOS' | 'MACOS' | 'OTHER'; public_key: string; assigned_ip: string; server_id: string; status: 'PENDING' | 'ACTIVE' | 'REVOCATION_PENDING' | 'REVOKED' | 'FAILED'; created_at: string; revoked_at: string | null };
 export type AuditEvent = { id: string; action: string; target_type: string; target_id: string; metadata: string; created_at: string };
 let csrfToken = '';

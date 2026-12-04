@@ -12,6 +12,7 @@ Protect device private keys, VPN configurations, management sessions, and server
 - The management API is loopback-only by default, uses HMAC-indexed opaque HttpOnly sessions, `SameSite=Strict` cookies, CSRF tokens, generic login errors, a bounded login rate limit, and sanitised audit metadata.
 - The API has no arbitrary command route and defaults to an explicitly unavailable infrastructure adapter.
 - The Next.js web app proxies only explicit `/api/v1` contract paths, forwards only the cookie/content-type/CSRF headers needed by the backend, and blocks unknown proxy targets. It contains no backend secret in client-visible configuration.
+- SSH infrastructure mode requires an identity file outside the repository with restrictive permissions and a dedicated verified `known_hosts` file. OpenSSH uses strict host-key verification and the adapter sends only fixed agent operations with validated inputs.
 
 ## Required before a control plane ships
 
@@ -27,6 +28,10 @@ The generated initial client profile is IPv4-only (`0.0.0.0/0`). This avoids pre
 ## Database and authentication limits
 
 SQLite migrations are versioned and never reset an existing database. Node's bundled SQLite module is currently labelled experimental by Node 24; it is used to avoid an unreviewed native dependency for this single-owner MVP. Treat a Node SQLite stability change as a release blocker and reassess before production deployment.
+
+## Infrastructure limits
+
+The restricted agent is designed for an explicitly authorised server only. It is not installed or reachable in this workspace. Agent health is management-path evidence, not VPN-client connectivity evidence. Unexpected remote peers are reported by reconciliation and are never auto-deleted.
 
 ## Reporting
 
