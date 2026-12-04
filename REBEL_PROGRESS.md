@@ -118,3 +118,30 @@ Complete Phase 02 peer lifecycle, diagnostics, and a Docker-isolated genuine tun
 - No authorised remote server, SSH identity, verified host key, or remote agent installation exists in this workspace. No SSH session, peer provisioning, handshake, routing, DNS, public exit IP, or traffic counter is verified.
 - Docker registry policy/proxy restriction continues to block the existing Linux WireGuard integration attempt.
 
+## 2026-12-04 — Phase 06 first real connection
+
+**Status:** IMPLEMENTED (verification tooling) / **BLOCKED** (network evidence)
+
+### Completed
+
+- Added a Linux network-namespace WireGuard harness that verifies a real handshake, encrypted ping, counters, and peer revocation without Docker.
+- Prepared an unexecuted GitHub Actions Ubuntu workflow for that harness. It is an ephemeral test only, never a VPN exit node.
+- Added `npm run doctor` for local readiness distinctions and `npm run assemble:client-config` for mode-0600 local config assembly from a device-side private key plus real server metadata.
+- Refreshed official zero-cost infrastructure research and documented the first-connection evidence checklist.
+- Added an agent-wide lock to serialise remote peer mutations.
+
+### Verification
+
+- `npm test` — PASSED: 25/25.
+- `npm run typecheck:web` and `npm run build:web` — PASSED.
+- Shell syntax checks for remote scripts and the Linux netns harness — PASSED.
+- `npm run doctor` — correctly reports no local `wg`, OpenSSH ready, and remote infrastructure unconfigured.
+- Local Docker recovery attempt: cached Alpine package installation for `wireguard-tools` did not complete in the bounded window and was terminated; no tunnel result is claimed.
+
+### Current evidence state
+
+- Local encrypted tunnel: BLOCKED.
+- Remote encrypted tunnel: BLOCKED.
+- SSH management to an authorised host: BLOCKED.
+- Public exit IP, DNS routing, IPv6 safety, kill switch, restricted-network success, and Apple device connection: BLOCKED.
+

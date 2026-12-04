@@ -26,4 +26,5 @@ For the server bootstrap procedure and required human actions, see [docs/WIREGUA
 The isolated Linux integration test is documented in [docs/LOCAL_INTEGRATION.md](docs/LOCAL_INTEGRATION.md).
 See [docs/API.md](docs/API.md) for secure local API setup and contract details.
 See [docs/WEB.md](docs/WEB.md) for the frontend architecture and local workflow.
+See [docs/ZERO_COST_INFRASTRUCTURE.md](docs/ZERO_COST_INFRASTRUCTURE.md) and [docs/FIRST_CONNECTION.md](docs/FIRST_CONNECTION.md) for the evidence-based path to the first real tunnel.
 
