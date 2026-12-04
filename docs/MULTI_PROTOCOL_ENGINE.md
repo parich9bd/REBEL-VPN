@@ -9,3 +9,5 @@ The implemented profile core recognises WireGuard configurations and a deliberat
 Connection state is evidence-driven: `UNCONFIGURED`, `UNAVAILABLE`, `DISCONNECTED`, `VALIDATING`, `CONNECTING`, `CONNECTED`, `DISCONNECTING`, `FAILED`. A process launch is never connection evidence. `CONNECTED` requires engine connection, WireGuard handshake, tunnel-interface, or route-and-DNS evidence recorded with an observation timestamp.
 
 Protocol candidates are not advertised as support until they have a parser, strict validator, compiler, engine integration and integration test. P0 is WireGuard and VLESS/REALITY; Trojan, Shadowsocks, Hysteria2, TUIC and VMess remain unimplemented.
+
+Phase 08 adds an Xray candidate registry, strict VLESS compiler and loopback-only process manager. This does not alter the selected protocol status: actual runtime support requires a provenance-verified executable and an engine-native test with controlled traffic.

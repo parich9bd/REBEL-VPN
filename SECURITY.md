@@ -13,6 +13,8 @@ Protect device private keys, VPN configurations, management sessions, and server
 - The API has no arbitrary command route and defaults to an explicitly unavailable infrastructure adapter.
 - The Next.js web app proxies only explicit `/api/v1` contract paths, forwards only the cookie/content-type/CSRF headers needed by the backend, and blocks unknown proxy targets. It contains no backend secret in client-visible configuration.
 - SSH infrastructure mode requires an identity file outside the repository with restrictive permissions and a dedicated verified `known_hosts` file. OpenSSH uses strict host-key verification and the adapter sends only fixed agent operations with validated inputs.
+- The external-engine runtime requires an explicit absolute executable path, never invokes a shell, writes temporary JSON configuration mode `0600`, binds proxy listeners only to loopback, terminates only its owned child process, and removes temporary resources. It never changes host routes, DNS or system proxy settings.
+- External profile secrets remain outside the management SQLite database and API. The prototype has no browser secret import or engine execution endpoint.
 
 ## Required before a control plane ships
 

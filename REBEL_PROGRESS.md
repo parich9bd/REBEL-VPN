@@ -1,5 +1,21 @@
 # REBEL progress
 
+## 2026-12-04 — Phase 08 engine runtime
+
+**Status:** IMPLEMENTED (runtime foundation) / **BLOCKED** (trusted engine and traffic evidence)
+
+### Completed
+
+- Added an Xray executable registry with explicit capability states and no protocol support claim when the binary is absent.
+- Added a strict Xray VLESS TLS/REALITY compiler for loopback SOCKS proxy mode; insecure plaintext public VLESS and disabled certificate validation are rejected.
+- Added an owned-process runtime manager: no shell, private temporary config, loopback listener check, bounded shutdown, redacted failure output and cleanup.
+- Added synthetic executable tests that prove native-validation invocation, listener readiness and process shutdown without contacting any third-party server.
+
+### Verification and blockers
+
+- The local Mac has no provenance-verified Xray executable. A synthetic test executable is not Xray and proves process-management behaviour only.
+- No actual Xray configuration validation, VLESS traffic, remote connection, public exit, DNS/routing, system VPN, kill switch or Apple device integration is claimed.
+
 ## 2026-12-04 — Phase 00 and 01
 
 **Status:** IMPLEMENTED

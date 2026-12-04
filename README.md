@@ -10,6 +10,7 @@ REBEL does not claim a working public VPN until a remote WireGuard server has be
 - Configuration validation is implemented and tested locally.
 - A local SQLite-backed management API supports single-owner authentication and auditable server/device lifecycle records.
 - A Next.js management workspace integrates with that API through a same-origin, allow-listed route boundary.
+- The external-engine foundation can discover an explicit Xray path, compile strict VLESS TLS/REALITY loopback-proxy configuration, and supervise only its own local process; no engine is installed or trusted on this Mac.
 - No remote server, tunnel, Apple app, or restricted-network connectivity has been verified.
 
 ## Quick start
@@ -27,4 +28,5 @@ The isolated Linux integration test is documented in [docs/LOCAL_INTEGRATION.md]
 See [docs/API.md](docs/API.md) for secure local API setup and contract details.
 See [docs/WEB.md](docs/WEB.md) for the frontend architecture and local workflow.
 See [docs/ZERO_COST_INFRASTRUCTURE.md](docs/ZERO_COST_INFRASTRUCTURE.md) and [docs/FIRST_CONNECTION.md](docs/FIRST_CONNECTION.md) for the evidence-based path to the first real tunnel.
+See [docs/ENGINE_RUNTIME.md](docs/ENGINE_RUNTIME.md) and [docs/ENGINE_VERIFICATION.md](docs/ENGINE_VERIFICATION.md) for engine safety and current evidence.
 

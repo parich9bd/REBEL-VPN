@@ -10,5 +10,7 @@
 | 06 — First connection | IN PROGRESS | Linux netns integration harness, CI workflow, doctor, secure client-config assembly, and zero-cost decision matrix are implemented. Local/remote tunnel verification is BLOCKED pending a Linux WireGuard environment or authorised server. |
 | 04 — Web application | IMPLEMENTED | Next.js management workspace, secure same-origin API integration, EN/FA direction support, server/device lifecycle UI, diagnostics and audit views are implemented and locally verified. Remote VPN functionality remains separate. |
 | 05/06 — Apple clients | BLOCKED | Full Xcode, valid signing/capabilities, and physical device evidence are required. |
-| 07–10 — Protocols, hardening, production | NOT STARTED | Add only after WireGuard evidence and threat-model review. |
+| 07 — Hybrid protocols | IMPLEMENTED (foundation) | Strict WireGuard/VLESS import, evidence lifecycle and subscription input guards exist; no engine execution is claimed. |
+| 08 — Engine runtime | IN PROGRESS | Xray registry/compiler and a secure loopback runtime manager are implemented and synthetic-tested; trusted binary, actual validation and traffic remain blocked. |
+| 09–10 — Hardening, production | NOT STARTED | Add only after runtime and threat-model verification. |
 
