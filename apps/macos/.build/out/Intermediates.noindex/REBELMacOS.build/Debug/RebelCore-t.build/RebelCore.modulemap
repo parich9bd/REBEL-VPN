@@ -1,4 +1,0 @@
-module RebelCore {
-header "RebelCore-Swift.h"
-export *
-}

@@ -12,3 +12,6 @@ apps/*/.next/
 .DS_Store
 coverage/
 
+
+# Swift Package Manager
+apps/macos/.build/
