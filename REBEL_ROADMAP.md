@@ -12,5 +12,6 @@
 | 05/06 — Apple clients | BLOCKED | Full Xcode, valid signing/capabilities, and physical device evidence are required. |
 | 07 — Hybrid protocols | IMPLEMENTED (foundation) | Strict WireGuard/VLESS import, evidence lifecycle and subscription input guards exist; no engine execution is claimed. |
 | 08 — Engine runtime | IN PROGRESS | Xray registry/compiler and a secure loopback runtime manager are implemented and synthetic-tested; trusted binary, actual validation and traffic remain blocked. |
+| 09 — Native macOS foundation | IMPLEMENTED (core) / BLOCKED (SwiftUI build) | SwiftPM core, strict native VLESS import, Keychain secret boundary, state controller and SwiftUI source are present. Core tests pass; full Xcode, signing and UI build are unavailable. |
 | 09–10 — Hardening, production | NOT STARTED | Add only after runtime and threat-model verification. |
 

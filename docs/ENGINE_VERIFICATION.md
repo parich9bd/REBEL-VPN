@@ -8,3 +8,5 @@
 | Controlled protocol traffic | BLOCKED | Requires a locally managed VLESS endpoint and actual Xray. |
 | Remote proxy connection | BLOCKED | No authorised external profile exists. |
 | System-wide VPN | NOT IMPLEMENTED | Requires supported native networking implementation. |
+
+The Phase 09 native core test suite is separate from this table: it verifies profile parsing and evidence-state behaviour, not the Xray executable or a network protocol path.

@@ -5,3 +5,5 @@ macOS and iOS clients should use `NEPacketTunnelProvider`, not direct route-tabl
 The native bridge owns secrets in Keychain, starts the selected engine only after native validation, applies DNS/routes atomically and returns evidence-based status to the UI. A web app may manage redacted metadata but cannot create a system tunnel or prove a connection.
 
 The Phase 08 desktop runtime is local-proxy-only and cannot be embedded in an iOS app by implication. Full Xcode, signing identities and NetworkExtension entitlement evidence remain absent.
+
+Phase 09 confirms Swift 6.4.2 and Command Line Tools on arm64 macOS, with no full Xcode application, no `xcodebuild` availability and zero valid signing identities. SwiftPM core tests are possible; SwiftUI executable, entitlement and physical-device verification remain blocked.

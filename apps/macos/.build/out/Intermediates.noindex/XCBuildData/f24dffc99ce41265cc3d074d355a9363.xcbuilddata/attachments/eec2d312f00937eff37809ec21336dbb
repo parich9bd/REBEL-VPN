@@ -1,0 +1,19 @@
+{
+  "" : {
+    "diagnostics" : "/Users/alfa/Desktop/REBEL-Vpn/apps/macos/.build/out/Intermediates.noindex/REBELMacOS.build/Debug/REBEL-p.build/Objects-normal/arm64/REBEL-primary.dia",
+    "emit-module-dependencies" : "/Users/alfa/Desktop/REBEL-Vpn/apps/macos/.build/out/Intermediates.noindex/REBELMacOS.build/Debug/REBEL-p.build/Objects-normal/arm64/REBEL-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/alfa/Desktop/REBEL-Vpn/apps/macos/.build/out/Intermediates.noindex/REBELMacOS.build/Debug/REBEL-p.build/Objects-normal/arm64/REBEL-primary-emit-module.dia",
+    "pch" : "/Users/alfa/Desktop/REBEL-Vpn/apps/macos/.build/out/Intermediates.noindex/REBELMacOS.build/Debug/REBEL-p.build/Objects-normal/arm64/REBEL-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/alfa/Desktop/REBEL-Vpn/apps/macos/.build/out/Intermediates.noindex/REBELMacOS.build/Debug/REBEL-p.build/Objects-normal/arm64/REBEL-primary.swiftdeps"
+  },
+  "/Users/alfa/Desktop/REBEL-Vpn/apps/macos/Sources/RebelApp/RebelApp.swift" : {
+    "const-values" : "/Users/alfa/Desktop/REBEL-Vpn/apps/macos/.build/out/Intermediates.noindex/REBELMacOS.build/Debug/REBEL-p.build/Objects-normal/arm64/RebelApp.swiftconstvalues",
+    "dependencies" : "/Users/alfa/Desktop/REBEL-Vpn/apps/macos/.build/out/Intermediates.noindex/REBELMacOS.build/Debug/REBEL-p.build/Objects-normal/arm64/RebelApp.d",
+    "diagnostics" : "/Users/alfa/Desktop/REBEL-Vpn/apps/macos/.build/out/Intermediates.noindex/REBELMacOS.build/Debug/REBEL-p.build/Objects-normal/arm64/RebelApp.dia",
+    "index-unit-output-path" : "/REBELMacOS.build/Debug/REBEL-p.build/Objects-normal/arm64/RebelApp.o",
+    "llvm-bc" : "/Users/alfa/Desktop/REBEL-Vpn/apps/macos/.build/out/Intermediates.noindex/REBELMacOS.build/Debug/REBEL-p.build/Objects-normal/arm64/RebelApp.bc",
+    "object" : "/Users/alfa/Desktop/REBEL-Vpn/apps/macos/.build/out/Intermediates.noindex/REBELMacOS.build/Debug/REBEL-p.build/Objects-normal/arm64/RebelApp.o",
+    "swift-dependencies" : "/Users/alfa/Desktop/REBEL-Vpn/apps/macos/.build/out/Intermediates.noindex/REBELMacOS.build/Debug/REBEL-p.build/Objects-normal/arm64/RebelApp.swiftdeps",
+    "swiftmodule" : "/Users/alfa/Desktop/REBEL-Vpn/apps/macos/.build/out/Intermediates.noindex/REBELMacOS.build/Debug/REBEL-p.build/Objects-normal/arm64/RebelApp~partial.swiftmodule"
+  }
+}

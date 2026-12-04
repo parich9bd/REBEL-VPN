@@ -1,5 +1,21 @@
 # REBEL progress
 
+## 2026-12-04 — Phase 09 native macOS foundation
+
+**Status:** IMPLEMENTED (native core) / **BLOCKED** (Xray and full Apple tooling)
+
+### Completed
+
+- Added `apps/macos`, a SwiftPM workspace with an evidence-based connection controller, strict VLESS TLS/REALITY import, profile metadata model and `KeychainSecretStore` using device-only accessibility.
+- Added a SwiftUI macOS source application with Connection, Profiles, Import, Diagnostics and Settings screens. Import stores secrets in Keychain before admitting metadata and has no insecure fallback.
+- Added three native Swift Testing tests. `swift test` passes with the local Command Line Tools toolchain.
+
+### Environment evidence
+
+- macOS 27.2.1 arm64, Swift 6.4.2 and CLT are present.
+- Full Xcode, `xcodebuild`, signing identities and a locally cached/installed Xray executable are absent. The SwiftUI target is therefore intentionally excluded from CLT builds and is not visually verified.
+- No actual Xray-native validation, protocol traffic, system proxy, route/DNS changes, NetworkExtension execution or remote connection occurred.
+
 ## 2026-12-04 — Phase 08 engine runtime
 
 **Status:** IMPLEMENTED (runtime foundation) / **BLOCKED** (trusted engine and traffic evidence)

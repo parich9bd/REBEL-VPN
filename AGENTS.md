@@ -11,4 +11,6 @@
 - Update `REBEL_PROGRESS.md`, `REBEL_ROADMAP.md`, and `SECURITY.md` whenever implementation status or a security decision changes.
 - The web UI must use only documented management endpoints through the allow-listed same-origin route boundary. Never store sessions or private keys in browser storage, and never infer live VPN connectivity from a device record.
 - Real connectivity status requires current handshake, encrypted traffic, routing, and DNS evidence from an authorised environment. Never use CI runners as exit nodes or change a user's system VPN/routes without explicit approval.
+- Native macOS secrets belong in Keychain with no insecure fallback; keep profile metadata separate and never log raw imported URIs.
+- Treat a local proxy listener, process start, protocol traffic and system-wide NetworkExtension tunnel as distinct evidence levels. Full Xcode, valid entitlement, signing and device evidence are required before claiming Apple VPN capability.
 

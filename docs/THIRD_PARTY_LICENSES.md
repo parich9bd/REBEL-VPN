@@ -10,3 +10,5 @@ No third-party connection engine is distributed by this repository today.
 Before any release, generate a machine-readable SBOM, pin versions and hashes, retain upstream notices, review transitive dependencies and verify current licences from the upstream repositories.
 
 Commercial use is not itself prohibited by GPL-3.0-or-later or MPL-2.0, but the compliance consequences depend on what is conveyed and modified. This document is an engineering decision record, not legal advice.
+
+The native macOS source links only Apple system frameworks and contains no bundled Xray/sing-box code or binary. Apple SDK and App Store terms will apply once a signed application is prepared.
