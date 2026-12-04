@@ -6,6 +6,8 @@
 *.pem
 *.p12
 node_modules/
+.next/
+apps/*/.next/
 .DS_Store
 coverage/
 

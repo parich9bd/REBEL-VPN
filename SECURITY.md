@@ -11,6 +11,7 @@ Protect device private keys, VPN configurations, management sessions, and server
 - Provisioning validates operator-controlled interface, port, network, address, and DNS inputs before placing them in `wg-quick` hook commands; firewall hooks are idempotent.
 - The management API is loopback-only by default, uses HMAC-indexed opaque HttpOnly sessions, `SameSite=Strict` cookies, CSRF tokens, generic login errors, a bounded login rate limit, and sanitised audit metadata.
 - The API has no arbitrary command route and defaults to an explicitly unavailable infrastructure adapter.
+- The Next.js web app proxies only explicit `/api/v1` contract paths, forwards only the cookie/content-type/CSRF headers needed by the backend, and blocks unknown proxy targets. It contains no backend secret in client-visible configuration.
 
 ## Required before a control plane ships
 

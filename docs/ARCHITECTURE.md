@@ -26,3 +26,7 @@ Oracle Cloud Always Free is the preferred candidate: Oracle documents up to 2 Am
 
 The initial control plane is a dependency-minimal Node HTTP service with versioned routes and SQLite. It is intentionally loopback-bound, single-owner, and default-deny for infrastructure work. The SQLite schema enforces unique public keys and `(server_id, assigned_ip)` pairs. Provisioning records `PENDING` before adapter execution, reaches `ACTIVE` only after success, and records `FAILED` or `REVOCATION_PENDING` on a truthful failure path. A future privileged server agent must expose a narrow authenticated protocol, not generic shell execution.
 
+## ADR-006: Same-origin frontend boundary
+
+The Next.js application exposes an allow-listed Route Handler for actual management API paths, forwarding the opaque HttpOnly cookie and CSRF header while keeping the loopback backend address server-side. A lightweight Next proxy performs an optimistic missing-cookie redirect only; it is not an authorisation authority. The backend's `/auth/me` remains authoritative for invalid or expired sessions.
+

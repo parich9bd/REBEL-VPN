@@ -9,4 +9,5 @@
 - Validate untrusted input, rate-limit authentication endpoints, use secure server-side sessions and CSRF protection for browser mutations.
 - Run relevant tests before each commit. Use Conventional Commits and do not overwrite unrelated work.
 - Update `REBEL_PROGRESS.md`, `REBEL_ROADMAP.md`, and `SECURITY.md` whenever implementation status or a security decision changes.
+- The web UI must use only documented management endpoints through the allow-listed same-origin route boundary. Never store sessions or private keys in browser storage, and never infer live VPN connectivity from a device record.
 

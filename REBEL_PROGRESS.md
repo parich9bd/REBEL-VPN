@@ -72,3 +72,28 @@ Complete Phase 02 peer lifecycle, diagnostics, and a Docker-isolated genuine tun
 - Node 24 marks its bundled SQLite API experimental; reassess before production release.
 - Remote VPN, Docker tunnel integration, IPv6 safety, DNS leakage, and Apple-client verification remain unverified.
 
+## 2026-12-04 — Phase 04 web application
+
+**Status:** IMPLEMENTED
+
+### Completed
+
+- Added a strict TypeScript Next.js App Router workspace with a custom REBEL dark design system, responsive navigation, login, overview, server/device management, diagnostics, audit activity and settings views.
+- Integrated only actual backend contract paths through an allow-listed same-origin Route Handler. Added a lightweight cookie-presence redirect and backend-authoritative expiry handling.
+- Added English and Persian/RTL UI mode, loading/error/empty states, responsive tables, lifecycle-accurate status badges and revocation confirmation.
+- Updated `/auth/me` to return the session CSRF token after reload, allowing safe mutations without browser token persistence.
+- Added frontend security regression checks for the proxy boundary, secret storage and non-fabricated connectivity claims.
+
+### Verification
+
+- `npm test` — PASSED: 18/18.
+- `npm run typecheck:web` — PASSED.
+- `npm run build:web` — PASSED with Next.js 16.4.5.
+- Local smoke test: backend readiness was `ready` with `infrastructure: unconfigured`; frontend login page and same-origin proxy returned expected results; unknown proxy route returned 404; unauthenticated dashboard redirects to login.
+- Visual check: login layout rendered at 390px and 1280px without observed horizontal overflow. Authenticated dashboard visual testing was not performed because entering the temporary owner password through browser automation would transmit a credential.
+
+### Remaining limitations
+
+- The UI accurately shows the unconfigured adapter and cannot create a VPN connection. No real tunnel, remote server, DNS route, exit IP, handshake, traffic measurement, IPv6 leak protection or kill switch is verified.
+- End-to-end browser automation for authenticated workflows is not included; API integration covers those backend workflows.
+

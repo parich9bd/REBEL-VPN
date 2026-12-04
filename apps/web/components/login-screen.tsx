@@ -1,0 +1,11 @@
+'use client';
+import { FormEvent, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { api, setCsrf } from '../lib/api';
+
+export function LoginScreen() {
+  const router = useRouter(); const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [show, setShow] = useState(false); const [busy, setBusy] = useState(false); const [message, setMessage] = useState('');
+  useEffect(() => { api<{ data: { id: string } }>('auth/me').then(() => router.replace('/dashboard')).catch(() => undefined); }, [router]);
+  const submit = async (event: FormEvent) => { event.preventDefault(); setMessage(''); if (!email.includes('@') || password.length < 1) return setMessage('Enter your email and password.'); setBusy(true); try { const response = await api<{ data: { csrfToken: string } }>('auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }); setCsrf(response.data.csrfToken); router.replace('/dashboard'); } catch { setMessage('Unable to sign in with those credentials.'); } finally { setBusy(false); } };
+  return <main className="auth-shell"><section className="auth-copy"><span className="wordmark">REBEL</span><p className="eyebrow">PRIVATE MANAGEMENT WORKSPACE</p><h1>Freedom<br />Without Borders.</h1><p>Manage verified VPN infrastructure. Connection capability is only shown when the underlying system can prove it.</p></section><section className="auth-panel"><form onSubmit={submit} className="auth-form"><p className="eyebrow">OWNER ACCESS</p><h2>Welcome back.</h2><label>Email<input autoComplete="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label><label>Password<span className="password"><input autoComplete="current-password" type={show ? 'text' : 'password'} value={password} onChange={(event) => setPassword(event.target.value)} required /><button type="button" onClick={() => setShow(!show)}>{show ? 'Hide' : 'Show'}</button></span></label>{message && <p className="form-error" role="alert">{message}</p>}<button className="button primary" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button><p className="fine-print">Owner accounts are provisioned locally. There is no public registration.</p></form></section></main>;
+}
