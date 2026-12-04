@@ -23,7 +23,7 @@ The owner variables are only used if the database contains no users. In producti
 - `POST /api/v1/devices/:id/revoke`, `GET /api/v1/devices/:id/statistics`
 - `GET /api/v1/audit-events`
 
-After login, send the session cookie and `x-csrf-token` returned by login for every mutating endpoint. Login failures are deliberately generic. The rate limit is five failed attempts per source address over 15 minutes.
+After login, send the session cookie and `x-csrf-token` returned by login for every mutating endpoint. `GET /auth/me` returns the current CSRF token after a page reload. Login failures are deliberately generic. The rate limit is five failed attempts per source address over 15 minutes.
 
 ## Infrastructure states
 

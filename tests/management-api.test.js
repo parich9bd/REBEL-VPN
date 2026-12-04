@@ -29,6 +29,8 @@ test('uses generic login errors, rate limits, and expires sessions', async (t) =
 });
 test('requires CSRF and invalidates the session on logout', async (t) => {
   const ctx = await start(); t.after(() => ctx.close()); const auth = await login(ctx.base);
+  const me = await request(ctx.base, '/api/v1/auth/me', { headers: { cookie: auth.cookie } });
+  assert.equal((await me.json()).data.csrfToken, auth.csrf);
   assert.equal((await request(ctx.base, '/api/v1/auth/logout', { method: 'POST', headers: { cookie: auth.cookie } })).status, 403);
   assert.equal((await request(ctx.base, '/api/v1/auth/logout', { method: 'POST', headers: { cookie: auth.cookie, 'x-csrf-token': auth.csrf } })).status, 200);
   assert.equal((await request(ctx.base, '/api/v1/auth/me', { headers: { cookie: auth.cookie } })).status, 401);
