@@ -1,7 +1,4 @@
-import { execFile as execFileCallback } from 'node:child_process';
-import { promisify } from 'node:util';
-
-const execFile = promisify(execFileCallback);
+import { spawn } from 'node:child_process';
 const keyPattern = /^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/;
 const portPattern = /^(?:[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$/;
 const ipv4 = /^(?:25[0-5]|2[0-4][0-9]|1?[0-9]{1,2})(?:\.(?:25[0-5]|2[0-4][0-9]|1?[0-9]{1,2})){3}$/;
@@ -45,13 +42,24 @@ export const allocatePeerAddress = (network, occupiedAddresses) => {
   throw new WireGuardValidationError('tunnel network has no free peer addresses');
 };
 
-export const generateKeyPair = async ({ execute = execFile } = {}) => {
-  const { stdout: privateOutput } = await execute('wg', ['genkey'], { encoding: 'utf8', maxBuffer: 1024 });
+const runWireGuard = (args, input = '') => new Promise((resolve, reject) => {
+  const child = spawn('wg', args, { stdio: ['pipe', 'pipe', 'pipe'], timeout: 5_000 });
+  let stdout = ''; let stderr = '';
+  child.stdout.on('data', (chunk) => { stdout += chunk; });
+  child.stderr.on('data', (chunk) => { stderr += chunk; });
+  child.once('error', reject);
+  child.once('close', (code, signal) => {
+    if (code === 0) resolve({ stdout });
+    else reject(new Error(`wg ${args[0]} failed (${signal ?? code}): ${redactSecrets(stderr).slice(0, 200)}`));
+  });
+  child.stdin.end(input);
+});
+
+export const generateKeyPair = async ({ execute = runWireGuard } = {}) => {
+  const { stdout: privateOutput } = await execute(['genkey']);
   const privateKey = privateOutput.trim();
   assertWireGuardKey(privateKey, 'generated private key');
-  const { stdout: publicOutput } = await execute('wg', ['pubkey'], {
-    encoding: 'utf8', input: `${privateKey}\n`, maxBuffer: 1024,
-  });
+  const { stdout: publicOutput } = await execute(['pubkey'], `${privateKey}\n`);
   const publicKey = publicOutput.trim();
   assertWireGuardKey(publicKey, 'generated public key');
   return { privateKey, publicKey };

@@ -16,12 +16,12 @@ test('rejects invalid network and endpoint inputs', () => {
 });
 test('generates a pair through the trusted wg executable adapter', async () => {
   const calls = [];
-  const execute = async (command, args) => {
-    calls.push([command, args]);
+  const execute = async (args) => {
+    calls.push(args);
     return { stdout: args[0] === 'genkey' ? `${key}\n` : `${otherKey}\n` };
   };
   assert.deepEqual(await generateKeyPair({ execute }), { privateKey: key, publicKey: otherKey });
-  assert.deepEqual(calls.map(([command, args]) => [command, args[0]]), [['wg', 'genkey'], ['wg', 'pubkey']]);
+  assert.deepEqual(calls.map(([command]) => command), ['genkey', 'pubkey']);
 });
 test('builds a full-tunnel client configuration without IPv6 claims', () => {
   const config = buildClientConfig({ privateKey: key, serverPublicKey: otherKey, address: '10.8.0.2/32', endpoint: 'vpn.example.test:51820' });
