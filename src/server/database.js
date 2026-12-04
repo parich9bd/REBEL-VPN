@@ -13,6 +13,15 @@ const migrations = [{
     CREATE INDEX devices_server_status ON devices(server_id, status);
     CREATE INDEX audit_events_created_at ON audit_events(created_at);
   `,
+}, {
+  version: 2,
+  sql: `
+    ALTER TABLE servers ADD COLUMN management_host TEXT;
+    ALTER TABLE servers ADD COLUMN ssh_port INTEGER;
+    ALTER TABLE servers ADD COLUMN management_user TEXT;
+    ALTER TABLE servers ADD COLUMN host_key_fingerprint TEXT;
+    ALTER TABLE servers ADD COLUMN wireguard_interface TEXT;
+  `,
 }];
 
 export const openDatabase = (path) => {

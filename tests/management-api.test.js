@@ -60,3 +60,10 @@ test('rejects duplicate public keys at the database boundary', async (t) => {
   assert.equal((await request(ctx.base, '/api/v1/servers', { method: 'POST', headers, body: JSON.stringify(body) })).status, 201);
   assert.equal((await request(ctx.base, '/api/v1/servers', { method: 'POST', headers, body: JSON.stringify({ ...body, name: 'Paris 2', endpoint: 'vpn2.example.test:51820', vpnSubnet: '10.11.0.0/24' }) })).status, 400);
 });
+test('requires complete validated SSH management metadata', async (t) => {
+  const ctx = await start(); t.after(() => ctx.close()); const auth = await login(ctx.base); const headers = { cookie: auth.cookie, 'x-csrf-token': auth.csrf };
+  const base = { name: 'Managed 1', countryCode: 'DE', region: 'Frankfurt', endpoint: 'vpn.example.test:51820', publicKey: key, vpnSubnet: '10.12.0.0/24' };
+  assert.equal((await request(ctx.base, '/api/v1/servers', { method: 'POST', headers, body: JSON.stringify({ ...base, managementHost: 'vpn.example.test' }) })).status, 400);
+  const full = { ...base, managementHost: 'vpn.example.test', sshPort: 22, managementUser: 'rebelagent', hostKeyFingerprint: 'SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', wireguardInterface: 'wg0' };
+  assert.equal((await request(ctx.base, '/api/v1/servers', { method: 'POST', headers, body: JSON.stringify(full) })).status, 201);
+});

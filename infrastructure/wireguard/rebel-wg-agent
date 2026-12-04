@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Root-owned remote agent. Invoke only through the constrained sudoers rule.
+set -Eeuo pipefail
+umask 077
+IFACE="${1:?interface required}"; OPERATION="${2:?operation required}"
+[[ "$IFACE" =~ ^[a-zA-Z0-9_.-]{1,15}$ ]] || { echo '{"status":"ERROR"}'; exit 64; }
+STATE_DIR="/etc/rebel-vpn"; PEERS_FILE="$STATE_DIR/${IFACE}.peers"
+mkdir -p -m 700 "$STATE_DIR"; touch "$PEERS_FILE"; chmod 600 "$PEERS_FILE"
+key_valid(){ [[ "$1" =~ ^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$ ]]; }
+address_valid(){ [[ "$1" =~ ^10\.([0-9]{1,3}\.){2}[0-9]{1,3}/32$ ]]; }
+read_field(){ sed -n "s/.*\"$1\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\".*/\1/p" | head -n1; }
+agent_version="0.1.0"
+case "$OPERATION" in
+  health) command -v wg >/dev/null && ip link show "$IFACE" >/dev/null 2>&1 || { echo "{\"state\":\"UNAVAILABLE\",\"checkedAt\":\"$(date -u +%FT%TZ)\",\"error\":\"WireGuard interface unavailable\",\"agentVersion\":\"$agent_version\"}"; exit 0; }; printf '{"state":"AVAILABLE","checkedAt":"%s","agentVersion":"%s","interface":"%s","publicKey":"%s"}\n' "$(date -u +%FT%TZ)" "$agent_version" "$IFACE" "$(wg show "$IFACE" public-key)" ;;
+  inventory) command -v wg >/dev/null && ip link show "$IFACE" >/dev/null 2>&1 || { echo "{\"state\":\"UNAVAILABLE\",\"measuredAt\":\"$(date -u +%FT%TZ)\",\"peers\":[]}"; exit 0; }; printf '{"state":"AVAILABLE","measuredAt":"%s","peers":[' "$(date -u +%FT%TZ)"; first=1; while IFS=$'\t' read -r pub _ endpoint allowed handshake rx tx; do [[ -n "$pub" ]] || continue; [[ $first -eq 1 ]] || printf ','; first=0; printf '{"publicKey":"%s","endpoint":"%s","allowedIps":"%s","latestHandshakeEpoch":%s,"receivedBytes":%s,"transmittedBytes":%s}' "$pub" "$endpoint" "$allowed" "$handshake" "$rx" "$tx"; done < <(wg show "$IFACE" dump | tail -n +2); echo ']}' ;;
+  add-peer) payload="$(cat)"; key="$(printf '%s' "$payload" | read_field publicKey)"; address="$(printf '%s' "$payload" | read_field address)"; key_valid "$key" && address_valid "$address" || { echo '{"status":"ERROR"}'; exit 64; }; flock "$PEERS_FILE" bash -c 'grep -q "^$1[[:space:]]" "$2" || printf "%s\t%s\n" "$1" "$3" >> "$2"' _ "$key" "$PEERS_FILE" "$address"; wg set "$IFACE" peer "$key" allowed-ips "$address"; echo '{"status":"OK"}' ;;
+  remove-peer) payload="$(cat)"; key="$(printf '%s' "$payload" | read_field publicKey)"; key_valid "$key" || { echo '{"status":"ERROR"}'; exit 64; }; flock "$PEERS_FILE" bash -c 'tmp=$(mktemp); grep -v "^$1[[:space:]]" "$2" > "$tmp"; install -m 600 "$tmp" "$2"; rm -f "$tmp"' _ "$key" "$PEERS_FILE"; wg set "$IFACE" peer "$key" remove; echo '{"status":"OK"}' ;;
+  restore) while IFS=$'\t' read -r key address; do key_valid "$key" && address_valid "$address" && wg set "$IFACE" peer "$key" allowed-ips "$address"; done < "$PEERS_FILE"; echo '{"status":"OK"}' ;;
+  *) echo '{"status":"ERROR"}'; exit 64 ;;
+esac
