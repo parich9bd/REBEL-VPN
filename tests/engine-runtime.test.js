@@ -29,6 +29,12 @@ test('discovers an explicit executable and validates an Xray config', async () =
   const state = await runtime.start(config, { port: 18108 }); assert.equal(state.verifiedProxy, false); assert.equal(runtime.status, 'RUNNING'); await runtime.stop(); assert.equal(runtime.status, 'STOPPED');
 });
 
+test('records an owned engine exit for foreground callers', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'rebel-engine-exit-')); const executable = join(dir, 'xray');
+  await writeFile(executable, `#!/usr/bin/env node\nconst net=require('net');const a=process.argv.slice(2);if(a.includes('-test'))process.exit(0);const c=JSON.parse(require('fs').readFileSync(a[a.indexOf('-c')+1]));net.createServer(()=>{}).listen(c.inbounds[0].port,'127.0.0.1',()=>setTimeout(()=>process.exit(9),30));`, { mode: 0o700 }); await chmod(executable, 0o700);
+  const runtime = new LocalEngineRuntime({ executable, startupTimeoutMs: 1_000 }); await runtime.start({ inbounds: [{ port: 18110 }] }, { port: 18110 }); assert.equal((await runtime.waitForExit()).code, 9); await runtime.stop();
+});
+
 test('uses an explicitly supplied trust anchor without allowing insecure TLS', () => {
   const profile = parseConnectionProfile('vless://123e4567-e89b-42d3-a456-426614174000@edge.example.com:443?security=tls&sni=edge.example.com');
   const config = compileXrayVless(profile, { socksPort: 18109, trustedCertificateFile: '/private/tmp/rebel-test-ca.pem' });

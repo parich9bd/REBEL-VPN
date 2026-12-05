@@ -1,5 +1,14 @@
 # REBEL progress
 
+## 2026-12-05 — Phase 14 remote readiness
+
+**Status:** IMPLEMENTED (independent engineering) / **BLOCKED** (authorised remote profile)
+
+- Added an explicitly initiated, bounded public-exit diagnostic using fixed HTTPS `api.ipify.org?format=json`. It validates direct and SOCKS-proxied IP responses independently, reports proxy-side hostname resolution separately from direct local DNS, and never claims system VPN or DNS-leak protection.
+- Added focused tests for invalid endpoint policy, bounded response parsing, certificate/timeout classification, pinned destination socket comparison, redirects, response limits and timeouts. Subscription refresh remains disabled.
+- Foreground runtime now observes an owned Xray exit, removes private runtime resources and returns an explicit termination error rather than hanging or claiming connectivity. Automatic reconnect remains disabled.
+- No remote URI, endpoint, credential, external account or paid resource was created or used. Remote TLS and REALITY traffic, public exit observation and remote DNS evidence remain blocked until an owner supplies an authorised profile through the documented local stdin workflow.
+
 ## 2026-12-05 — Phase 13 operational local proxy
 
 **Status:** IMPLEMENTED / VERIFIED (controlled local proxy only)

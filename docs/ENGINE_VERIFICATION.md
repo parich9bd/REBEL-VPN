@@ -6,7 +6,10 @@
 | Trusted Xray executable | VERIFIED | Owner-approved Xray 26.11.9, arm64, retained in Git-ignored `.local`. |
 | Native validation with actual Xray | VERIFIED | Genuine `xray run -test` accepted local VLESS/TLS client and server configs. |
 | Controlled protocol traffic | VERIFIED | Loopback-only VLESS/TLS server/client, SOCKS5 proxy and HTTP response passed three consecutive runs. |
-| Remote proxy connection | BLOCKED | No authorised external profile exists. |
+| Foreground operational CLI | VERIFIED (controlled local path) | Native validation, loopback readiness, SOCKS HTTP response and owned shutdown were exercised with genuine Xray. |
+| Remote TLS proxy connection | BLOCKED | No authorised external profile exists. |
+| Remote REALITY proxy connection | BLOCKED | Parser/compiler support exists; no authorised REALITY traffic evidence exists. |
+| Public exit diagnostic | IMPLEMENTED / BLOCKED | Explicit direct/proxied bounded HTTPS diagnostic exists; it needs a running authorised remote proxy before it can produce evidence. |
 | System-wide VPN | NOT IMPLEMENTED | Requires supported native networking implementation. |
 
 The Phase 09 native core test suite is separate from this table: it verifies profile parsing and evidence-state behaviour, not the Xray executable or a network protocol path.

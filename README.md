@@ -15,7 +15,7 @@ REBEL does not claim a working public VPN until a remote WireGuard server has be
 - Shared Apple security/profile code lives in `packages/apple-core`; iOS SwiftUI source is under `apps/ios`, but neither an iOS build nor Packet Tunnel capability is claimed.
 - Subscription content can be validated locally with strict size, format and duplicate controls. Network subscription refresh remains disabled pending a destination-pinned HTTPS transport.
 - A destination-pinned HTTPS transport foundation is present and unit-tested; application refresh remains disabled until controlled TLS and credential-storage verification complete.
-- No remote server, tunnel, Apple app, or restricted-network connectivity has been verified.
+- Controlled local VLESS/TLS traffic and the foreground Xray local-proxy CLI are verified. No authorised remote VLESS profile, remote exit, system-wide DNS protection or system VPN has been verified.
 
 ## Quick start
 
@@ -33,4 +33,5 @@ See [docs/API.md](docs/API.md) for secure local API setup and contract details.
 See [docs/WEB.md](docs/WEB.md) for the frontend architecture and local workflow.
 See [docs/ZERO_COST_INFRASTRUCTURE.md](docs/ZERO_COST_INFRASTRUCTURE.md) and [docs/FIRST_CONNECTION.md](docs/FIRST_CONNECTION.md) for the evidence-based path to the first real tunnel.
 See [docs/ENGINE_RUNTIME.md](docs/ENGINE_RUNTIME.md) and [docs/ENGINE_VERIFICATION.md](docs/ENGINE_VERIFICATION.md) for engine safety and current evidence.
+See [docs/REMOTE_CONNECTION_GUIDE.md](docs/REMOTE_CONNECTION_GUIDE.md) for the secure owner-only remote-profile workflow.
 
