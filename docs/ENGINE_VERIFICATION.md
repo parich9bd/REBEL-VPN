@@ -13,4 +13,6 @@ The Phase 09 native core test suite is separate from this table: it verifies pro
 
 Phase 12 did not alter engine evidence: no genuine Xray asset, native validation or controlled proxy traffic is available.
 
-Recovery Sprint acquisition evidence: GitHub's official latest-release API returned `v26.11.9` and the macOS arm64 asset digest above. The downloaded archive did not match that digest and was not a valid ZIP, so it was removed without execution. Acquisition Recovery confirmed an expected size of `15,319,055` bytes, but GitHub's 302 target timed out and Range resume was not safe. Genuine Xray verification remains blocked.
+Recovery Sprint acquisition evidence: GitHub's official latest-release API returned `v26.11.9` and the macOS arm64 asset digest above. The downloaded archive did not match that digest and was not a valid ZIP, so it was removed without execution. Acquisition Recovery confirmed an expected size of `15,319,055` bytes, but GitHub's 302 target timed out and Range resume was not safe.
+
+First Real Connection Verification: a locally supplied official archive passed independent size/digest verification, archive-path inspection and arm64 architecture inspection. Its extracted executable retained quarantine, was rejected by `spctl`, and `xray version` exited `137` without output. The runtime was not bypassed or used; genuine Xray validation and traffic remain blocked.

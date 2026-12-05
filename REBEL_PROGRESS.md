@@ -1,5 +1,13 @@
 # REBEL progress
 
+## 2026-12-05 — First Real Connection Verification
+
+**Status:** VERIFIED (archive integrity and architecture) / **BLOCKED** (macOS execution policy)
+
+- Independently confirmed official GitHub release metadata and verified the owner-supplied `v26.11.9` archive: exact 15,319,055-byte size and SHA-256 match, safe flat paths and arm64 Mach-O executable.
+- Preserved quarantine and ran read-only Gatekeeper assessment. `spctl` rejected the ad-hoc-signed binary with no TeamIdentifier; `xray version` exited 137 without output. No security control was bypassed.
+- Removed the exact temporary extraction. Engine-native validation, Xray registration, VLESS server/client, SOCKS traffic, invalid-auth negative control and controlled TLS transport integration did not run because Xray cannot execute under the current policy.
+
 ## 2026-12-04 — Operational Recovery Sprint
 
 **Status:** BLOCKED (trusted runtime acquisition)
