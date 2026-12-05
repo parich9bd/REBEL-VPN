@@ -9,4 +9,4 @@ cd apps/macos
 swift test
 ```
 
-After installing full Xcode and selecting it with `xcode-select`, run `swift build --product REBEL` to build the SwiftUI app. Do not interpret a successful core test as a visual app verification, signed build, VPN test or NetworkExtension verification.
+After installing full Xcode and selecting it with `xcode-select`, run `swift build --product REBEL` to build the SwiftUI app. See `MACOS_USER_GUIDE.md` for the development-only explicit runtime-path workflow. Do not interpret a successful core test as a visual app verification, signed build, VPN test or NetworkExtension verification.

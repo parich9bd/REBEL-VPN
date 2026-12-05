@@ -34,4 +34,5 @@ See [docs/WEB.md](docs/WEB.md) for the frontend architecture and local workflow.
 See [docs/ZERO_COST_INFRASTRUCTURE.md](docs/ZERO_COST_INFRASTRUCTURE.md) and [docs/FIRST_CONNECTION.md](docs/FIRST_CONNECTION.md) for the evidence-based path to the first real tunnel.
 See [docs/ENGINE_RUNTIME.md](docs/ENGINE_RUNTIME.md) and [docs/ENGINE_VERIFICATION.md](docs/ENGINE_VERIFICATION.md) for engine safety and current evidence.
 See [docs/REMOTE_CONNECTION_GUIDE.md](docs/REMOTE_CONNECTION_GUIDE.md) for the secure owner-only remote-profile workflow.
+The native macOS application development workflow is documented in [docs/MACOS_USER_GUIDE.md](docs/MACOS_USER_GUIDE.md); it is an application proxy, not a system VPN.
 

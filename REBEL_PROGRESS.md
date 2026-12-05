@@ -1,5 +1,14 @@
 # REBEL progress
 
+## 2026-12-05 — Phase 15 native macOS proxy application
+
+**Status:** IMPLEMENTED (development source and core) / **BLOCKED** (Full Xcode app build and authorised remote profile)
+
+- Added functional SwiftUI source screens for Connection, Profiles, Import, Diagnostics and Settings, including English/Persian layout direction, application-proxy labelling and no fabricated traffic/location claims.
+- Profiles now use shared Keychain credential storage plus non-secret Codable metadata in UserDefaults; duplicate, rollback, rename, favourite and deletion lifecycle are covered in the shared repository.
+- Added a development-only `Process` adapter that reuses the audited Node CLI with absolute paths and structured arguments. It sends the profile only by stdin, observes unexpected child termination and never represents listener readiness as verified connectivity.
+- This host has macOS 27.2 ARM64, Swift 6.4.2, CLT and 61GiB free disk, but no Full Xcode or `xcodebuild`. SwiftUI executable build, visual inspection, signing, sandbox entitlement verification and native runtime execution are therefore not claimed.
+
 ## 2026-12-05 — Phase 14 remote readiness
 
 **Status:** IMPLEMENTED (independent engineering) / **BLOCKED** (authorised remote profile)
