@@ -8,6 +8,12 @@
 - Preserved quarantine and ran read-only Gatekeeper assessment. `spctl` rejected the ad-hoc-signed binary with no TeamIdentifier; `xray version` exited 137 without output. No security control was bypassed.
 - Removed the exact temporary extraction. Engine-native validation, Xray registration, VLESS server/client, SOCKS traffic, invalid-auth negative control and controlled TLS transport integration did not run because Xray cannot execute under the current policy.
 
+### 2026-12-05 — persistent approval preparation
+
+- Reverified archive size/hash and extracted it into `.local/engines/xray/v26.11.9/`, which remains ignored by Git.
+- Recorded executable SHA-256 `1b2d5ebe3a4c332203db24b81a052c6d6688a7f80705090f031b7416013ee1b2`; architecture is arm64 Mach-O.
+- Preserved quarantine. Normal version execution remained blocked (`137`) and Gatekeeper assessment remained `rejected` (`spctl` exit `3`). Awaiting explicit owner approval before any further runtime work.
+
 ## 2026-12-04 — Operational Recovery Sprint
 
 **Status:** BLOCKED (trusted runtime acquisition)
