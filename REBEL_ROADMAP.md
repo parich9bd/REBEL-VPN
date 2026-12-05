@@ -16,5 +16,6 @@
 | 10 — Shared Apple foundation | IMPLEMENTED (shared core/iOS source) / BLOCKED (Apple builds) | Shared Swift package is consumed by macOS and declared by iOS. iOS source and Packet Tunnel architecture exist; Xcode, iOS SDK, signing, engine and entitlement verification remain blocked. |
 | 11 — Subscription hardening | IMPLEMENTED (offline pipeline) / BLOCKED (network fetch) | Strict URL preflight, bounded decoder, redacted preview, duplicate identity and refresh lifecycle exist. Destination-pinned HTTPS transport and authorised refresh are intentionally disabled. |
 | 12 — Operational verification | IN PROGRESS | Destination-pinned HTTPS transport is implemented and unit-tested; genuine Xray, controlled proxy traffic, native builds and remote connectivity remain blocked. |
+| 13 — Operational local proxy | IMPLEMENTED (controlled local evidence) | Foreground Xray CLI accepts VLESS only through stdin, validates natively, uses loopback SOCKS, can verify a controlled HTTP path and cleans up on shutdown. Controlled VLESS/TLS evidence includes invalid trust, stopped-server, invalid-credential and unavailable-origin negative controls. Remote exit and system VPN remain unverified. |
 | 09–10 — Hardening, production | NOT STARTED | Add only after runtime and threat-model verification. |
 

@@ -29,6 +29,13 @@ test('discovers an explicit executable and validates an Xray config', async () =
   const state = await runtime.start(config, { port: 18108 }); assert.equal(state.verifiedProxy, false); assert.equal(runtime.status, 'RUNNING'); await runtime.stop(); assert.equal(runtime.status, 'STOPPED');
 });
 
+test('uses an explicitly supplied trust anchor without allowing insecure TLS', () => {
+  const profile = parseConnectionProfile('vless://123e4567-e89b-42d3-a456-426614174000@edge.example.com:443?security=tls&sni=edge.example.com');
+  const config = compileXrayVless(profile, { socksPort: 18109, trustedCertificateFile: '/private/tmp/rebel-test-ca.pem' });
+  assert.equal(config.outbounds[0].streamSettings.tlsSettings.allowInsecure, false);
+  assert.deepEqual(config.outbounds[0].streamSettings.tlsSettings.certificates, [{ usage: 'verify', certificateFile: '/private/tmp/rebel-test-ca.pem' }]);
+});
+
 test('rejects insecure Xray compilation and invalid listener ports', async () => {
   const profile = parseConnectionProfile('vless://123e4567-e89b-42d3-a456-426614174000@edge.example.com:443?security=none');
   assert.throws(() => compileXrayVless(profile, { socksPort: 1080 }), ConnectionProfileError);

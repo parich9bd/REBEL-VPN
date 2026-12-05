@@ -2,7 +2,16 @@
 
 The local-proxy MVP is **VERIFIED for a controlled loopback VLESS/TLS path**. It must not be described as a system-wide VPN, public exit or remote service.
 
-The safe current workflow is offline only: validate an authorised profile through the parser, inspect `npm run doctor`, and keep all profile secrets out of command-line arguments and browser storage. Do not start a runtime until a verified executable and local test harness are available.
+The supported operator workflow is a foreground local proxy only. Keep the profile out of arguments and shell history; paste it into a non-echoing shell variable, pipe it to the CLI, then unset that variable after the foreground process exits:
+
+```sh
+read -rs 'REBEL_PROFILE?Paste the VLESS URI: '; printf '\n'
+printf '%s' "$REBEL_PROFILE" | npm run proxy -- run \
+  --xray /absolute/path/to/xray --socks-port 1080
+unset REBEL_PROFILE
+```
+
+The command reports a redacted profile and `RUNNING` state. Use Ctrl-C to stop it; it then reports `STOPPED`. The listener is `127.0.0.1` only: configure a single application to use it if needed. It never changes system proxy settings, DNS, routes or VPN state. For a controlled test fixture with a self-signed server certificate, pass `--ca-file /absolute/path/to/fixture-ca.pem`; certificate verification is never disabled.
 
 When an official Xray macOS arm64 asset is supplied, the next operator workflow is: verify the published checksum/signature and architecture; configure its absolute path; run engine discovery and native validation using a mode-0600 temporary config; run a controlled local server/client test; then verify cleanup. No remote endpoint is required for that controlled test.
 

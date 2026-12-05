@@ -1,5 +1,15 @@
 # REBEL progress
 
+## 2026-12-05 — Phase 13 operational local proxy
+
+**Status:** IMPLEMENTED / VERIFIED (controlled local proxy only)
+
+- Added `npm run proxy -- validate` and foreground `npm run proxy -- run`. Profiles are accepted only from stdin, are structurally validated before compilation, and are redacted in CLI output. The run command requires an absolute Xray path and loopback SOCKS port; it performs native Xray validation, reports `RUNNING`, optionally verifies a controlled HTTP request through SOCKS, and stops its owned child and private temporary configuration on `SIGINT`/`SIGTERM`.
+- Added optional explicit CA-file support for controlled TLS verification without weakening certificate checks; generated Xray configuration still has `allowInsecure: false`.
+- Ran the genuine loopback VLESS/TLS workflow through the CLI: SOCKS -> Xray VLESS/TLS client -> Xray server -> restricted local SOCKS bridge -> HTTP origin returned status 200 and the response marker. The foreground CLI then reported `STOPPED` after SIGTERM.
+- Added and passed negative controls for an invalid TLS trust anchor, stopped Xray server, invalid VLESS credential and unavailable HTTP origin. All failed closed as required.
+- `npm test` passed 38/38 tests. No system proxy, route, DNS, NetworkExtension, remote endpoint or public-exit assertion was made.
+
 ## 2026-12-05 — First Real Connection Verification
 
 **Status:** VERIFIED (archive integrity and architecture) / **BLOCKED** (macOS execution policy)
