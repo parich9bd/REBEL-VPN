@@ -4,8 +4,8 @@
 
 **Status:** BLOCKED (trusted runtime acquisition)
 
-- Queried the official GitHub release API and identified Xray `v26.11.9` macOS arm64 asset plus published SHA-256.
-- Bounded official HTTPS download produced an incomplete/invalid archive with a non-matching SHA-256. It was never extracted or executed and the exact temporary directory was removed.
+- Queried the official GitHub release API and identified Xray `v26.11.9` macOS arm64 asset, expected size `15,319,055`, plus published SHA-256.
+- Bounded official HTTPS download produced incomplete content; a resume attempt showed unsafe Range behaviour, and a header probe timed out on the GitHub release-assets redirect target. No artifact was extracted or executed and both exact temporary directories were removed.
 - Therefore engine-native validation, local VLESS traffic, SOCKS verification and runtime cleanup remain unverified. Subscription TLS integration remains unverified because production policy deliberately blocks loopback fixtures.
 
 ## 2026-12-04 — Phase 12 operational verification
