@@ -1,6 +1,6 @@
 # Operational MVP
 
-The local-proxy MVP is **BLOCKED**. REBEL has compiler and owned-process foundations but no trusted Xray executable, no engine-native validation evidence and no controlled VLESS traffic evidence. It must not be described as an operational VPN or proxy.
+The local-proxy MVP is **VERIFIED for a controlled loopback VLESS/TLS path**. It must not be described as a system-wide VPN, public exit or remote service.
 
 The safe current workflow is offline only: validate an authorised profile through the parser, inspect `npm run doctor`, and keep all profile secrets out of command-line arguments and browser storage. Do not start a runtime until a verified executable and local test harness are available.
 
@@ -15,3 +15,5 @@ After macOS approval, run exactly:
 ```
 
 Approve through **System Settings → Privacy & Security**, using the macOS prompt/allow action for this verified binary. Do not remove quarantine, disable Gatekeeper, re-sign the executable or use `sudo`.
+
+The owner approved this exact binary and local verification subsequently passed. The fixture keeps TLS verification enabled, uses only synthetic credentials, does not alter DNS/routes/proxies, and accepts only `example.test:80` at its local bridge.

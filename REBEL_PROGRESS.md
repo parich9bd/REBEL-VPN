@@ -8,6 +8,16 @@
 - Preserved quarantine and ran read-only Gatekeeper assessment. `spctl` rejected the ad-hoc-signed binary with no TeamIdentifier; `xray version` exited 137 without output. No security control was bypassed.
 - Removed the exact temporary extraction. Engine-native validation, Xray registration, VLESS server/client, SOCKS traffic, invalid-auth negative control and controlled TLS transport integration did not run because Xray cannot execute under the current policy.
 
+### 2026-12-05 — controlled VLESS/TLS protocol traffic
+
+**Status:** VERIFIED (local proxy evidence only)
+
+- After explicit owner approval, genuine Xray `26.11.9` ran and accepted the temporary VLESS/TLS server and client configurations through `xray run -test`.
+- Verified actual loopback traffic: curl -> Xray SOCKS inbound -> VLESS/TLS client -> VLESS/TLS server -> restricted SOCKS5 bridge -> local HTTP origin. Curl received the complete `REBEL_VLESS_OK` response marker.
+- Isolated the prior defect: HTTP outbound waits for a first payload before CONNECT, which deadlocked with SOCKS client request timing. Replaced only the fixture bridge topology with SOCKS outbound. The later `Empty reply` was caused by literal `\\r\\n` bytes in the fixture response rather than CRLF; byte counters proved all bytes were otherwise forwarded.
+- Three consecutive fresh executions passed. The bridge accepts only `example.test:80`; TLS verification stayed enabled; synthetic UUIDs, certificates, configs and owned processes were removed on exit. Invalid UUID and stopped-client controls failed as expected.
+- Remote connectivity, system DNS/routes, system proxy/VPN, NetworkExtension and public-exit claims remain out of scope and unverified.
+
 ### 2026-12-05 — persistent approval preparation
 
 - Reverified archive size/hash and extracted it into `.local/engines/xray/v26.11.9/`, which remains ignored by Git.

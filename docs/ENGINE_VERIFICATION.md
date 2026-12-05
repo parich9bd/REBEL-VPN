@@ -3,9 +3,9 @@
 | Milestone | Status | Evidence |
 | --- | --- | --- |
 | Unit runtime lifecycle | VERIFIED | Synthetic executable test starts a loopback listener, validates config and shuts down. |
-| Trusted Xray executable | BLOCKED | None is installed or provenance-verified on this Mac. |
-| Native validation with actual Xray | BLOCKED | Requires the trusted executable. |
-| Controlled protocol traffic | BLOCKED | Requires a locally managed VLESS endpoint and actual Xray. |
+| Trusted Xray executable | VERIFIED | Owner-approved Xray 26.11.9, arm64, retained in Git-ignored `.local`. |
+| Native validation with actual Xray | VERIFIED | Genuine `xray run -test` accepted local VLESS/TLS client and server configs. |
+| Controlled protocol traffic | VERIFIED | Loopback-only VLESS/TLS server/client, SOCKS5 proxy and HTTP response passed three consecutive runs. |
 | Remote proxy connection | BLOCKED | No authorised external profile exists. |
 | System-wide VPN | NOT IMPLEMENTED | Requires supported native networking implementation. |
 
@@ -18,3 +18,5 @@ Recovery Sprint acquisition evidence: GitHub's official latest-release API retur
 First Real Connection Verification: a locally supplied official archive passed independent size/digest verification, archive-path inspection and arm64 architecture inspection. Its extracted executable retained quarantine, was rejected by `spctl`, and `xray version` exited `137` without output. The runtime was not bypassed or used; genuine Xray validation and traffic remain blocked.
 
 Owner-approval preparation: the verified executable is retained at `/Users/alfa/Desktop/REBEL-Vpn/.local/engines/xray/v26.11.9/xray`, Git-ignored, with SHA-256 `1b2d5ebe3a4c332203db24b81a052c6d6688a7f80705090f031b7416013ee1b2`. It is arm64 Mach-O, ad-hoc signed and retains `com.apple.quarantine`. A normal `xray version` attempt exited `137`; `spctl --assess --type execute --verbose=4` reported `rejected` (exit `3`). No security policy, signature or quarantine attribute was changed.
+
+After explicit owner approval, Xray reported `26.11.9` (`676eaf6`, `go1.27.3 darwin/arm64`). The controlled harness uses synthetic UUIDs, ephemeral mode-0600 configs, a locally trusted TLS certificate and loopback listeners only. Native logs show SOCKS -> VLESS/TLS client -> VLESS/TLS server -> allowlisted local SOCKS bridge traversal; curl received the complete HTTP marker. The original HTTP-outbound topology deadlocked because that Xray outbound waits for first payload before CONNECT while SOCKS clients send it after connection success. The replacement SOCKS outbound avoids that payload dependency. A later empty-reply defect was an invalid fixture response: shell escaping emitted literal `\\r\\n` rather than HTTP CRLF. No remote endpoint, system route, DNS or system VPN is verified.
