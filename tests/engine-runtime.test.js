@@ -31,7 +31,7 @@ test('discovers an explicit executable and validates an Xray config', async () =
 
 test('records an owned engine exit for foreground callers', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'rebel-engine-exit-')); const executable = join(dir, 'xray');
-  await writeFile(executable, `#!/usr/bin/env node\nconst net=require('net');const a=process.argv.slice(2);if(a.includes('-test'))process.exit(0);const c=JSON.parse(require('fs').readFileSync(a[a.indexOf('-c')+1]));net.createServer(()=>{}).listen(c.inbounds[0].port,'127.0.0.1',()=>setTimeout(()=>process.exit(9),30));`, { mode: 0o700 }); await chmod(executable, 0o700);
+  await writeFile(executable, `#!/usr/bin/env node\nconst net=require('net');const a=process.argv.slice(2);if(a.includes('-test'))process.exit(0);const c=JSON.parse(require('fs').readFileSync(a[a.indexOf('-c')+1]));net.createServer(()=>{}).listen(c.inbounds[0].port,'127.0.0.1',()=>setTimeout(()=>process.exit(9),200));`, { mode: 0o700 }); await chmod(executable, 0o700);
   const runtime = new LocalEngineRuntime({ executable, startupTimeoutMs: 1_000 }); await runtime.start({ inbounds: [{ port: 18110 }] }, { port: 18110 }); assert.equal((await runtime.waitForExit()).code, 9); await runtime.stop();
 });
 
