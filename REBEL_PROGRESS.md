@@ -1,5 +1,14 @@
 # REBEL progress
 
+## 2026-12-23 — Phase 15C premium native client experience
+
+**Status:** VERIFIED DEVELOPMENT UI / CONTROLLED RUNTIME EVIDENCE PRESERVED
+
+- Rebuilt the macOS SwiftUI presentation around a central lifecycle-driven connection control, evidence cards and an explicit Application Proxy boundary; no connection is inferred from process start.
+- Added a reusable dark REBEL visual system, accessible status treatment, polished profile search/favourites/selection states, secure import preview, technical diagnostics and categorised settings.
+- Inspected actual rendered Connection, Profiles, Import, Diagnostics and Settings screens. Persian navigation and RTL layout were exercised, then restored to English.
+- Re-ran Node/web/Swift regressions and the controlled loopback VLESS/TLS harness successfully. No remote endpoint or system network setting was used.
+
 ## 2026-12-23 — Phase 15B native macOS build verification
 
 **Status:** DEVELOPMENT BUILD VERIFIED / RUNTIME EVIDENCE IN PROGRESS

@@ -2,6 +2,8 @@
 
 REBEL for macOS is an **application-level proxy**. It does not configure a system VPN, system proxy, route, DNS, firewall or NetworkExtension tunnel.
 
+The native client presents Connection, Profiles, Import, Diagnostics and Settings as focused consumer VPN screens. Its central control reflects only the real local lifecycle: disconnected, starting, listener ready or failed. A listener-ready state is not a claim of verified remote traffic or system VPN protection.
+
 ## Development-only runtime setup
 
 Full Xcode is required to build and launch the SwiftUI application. In a repository checkout, the app safely discovers the installed `node`, this repository's `scripts/rebel-proxy.js`, and the pinned Xray path. These paths remain visible and editable in Settings as non-secret metadata. The app never sends a profile URI as a process argument: it reads the credential from Keychain and writes it only to the CLI child's stdin.
