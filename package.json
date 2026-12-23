@@ -14,6 +14,7 @@
     "build:web": "npm run build --workspace @rebel/web",
     "typecheck:web": "npm run typecheck --workspace @rebel/web",
     "doctor": "node scripts/doctor.js",
+    "reset:owner-password": "node scripts/reset-owner-password.js",
     "proxy": "node scripts/rebel-proxy.js",
     "assemble:client-config": "node scripts/assemble-client-config.js",
     "validate:wg": "node infrastructure/scripts/validate-wireguard-config.js"
