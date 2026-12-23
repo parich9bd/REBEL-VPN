@@ -4,6 +4,6 @@ The selected development boundary is native ownership of an explicit child proce
 
 The existing CLI performs engine validation, mode-0600 temporary configuration, loopback binding, owned-child shutdown and cleanup. The macOS UI reports process start/listener readiness separately from protocol traffic and system VPN evidence.
 
-The SwiftUI app has been built and launched against the verified development Xray binary, but no native-adapter connection run has been performed: the only imported UI profile was synthetic and points at no authorised endpoint. Do not treat the runtime-path discovery or a `LISTENER_READY` state as controlled protocol-traffic evidence.
+The SwiftUI app has been built and launched against the verified development Xray binary. A temporary loopback-only VLESS/TLS fixture with a synthetic credential and explicit local CA passed through the actual native adapter: `LISTENER_READY` was observed, a controlled HTTP marker traversed the app-owned SOCKS listener, disconnect removed listener/child resources, an unexpected child exit reported `FAILED`, and app termination during an active connection removed the owned listener and children. This is local protocol evidence only; it is not remote connectivity, public-exit or system-VPN evidence.
 
 NetworkExtension is future work. A real Packet Tunnel Provider requires full Xcode, NetworkExtension entitlement, code signing, App Groups/Keychain access-group planning and physical-device evidence. No extension target is included because this environment cannot build or provision one.

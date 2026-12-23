@@ -11,15 +11,16 @@ import RebelCore
   private var process: Process?
   private var startedAt: Date?
   var duration: String { guard let startedAt else { return "—" }; return DateComponentsFormatter.localizedString(from: DateComponents(second: Int(Date().timeIntervalSince(startedAt))), unitsStyle: .abbreviated) ?? "—" }
-  func start(profile: ProfileMetadata, secrets: SecretStore, node: URL, cli: URL, xray: URL, port: Int) {
-    guard state == .idle else { return }; guard node.path.hasPrefix("/"), cli.path.hasPrefix("/"), xray.path.hasPrefix("/"), (1024...65535).contains(port) else { fail("Invalid local runtime configuration."); return }
+  func start(profile: ProfileMetadata, secrets: SecretStore, node: URL, cli: URL, xray: URL, certificateAuthority: URL?, port: Int) {
+    guard state == .idle || state == .failed else { return }; guard node.path.hasPrefix("/"), cli.path.hasPrefix("/"), xray.path.hasPrefix("/"), (1024...65535).contains(port) else { fail("Invalid local runtime configuration."); return }
+    if let certificateAuthority, (!certificateAuthority.path.hasPrefix("/") || !FileManager.default.fileExists(atPath: certificateAuthority.path) || (try? certificateAuthority.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) != true) { fail("Invalid certificate authority file."); return }
     do {
       let expectedHash = "1b2d5ebe3a4c332203db24b81a052c6d6688a7f80705090f031b7416013ee1b2"
       let actualHash = SHA256.hash(data: try Data(contentsOf: xray)).map { String(format: "%02x", $0) }.joined()
       guard actualHash == expectedHash else { fail("Xray integrity verification failed."); return }
       guard let data = try secrets.load(account: profile.id.uuidString), let uri = String(data: data, encoding: .utf8) else { fail("Profile credential is unavailable."); return }
       state = .starting; error = nil
-      let child = Process(); child.executableURL = node; child.arguments = [cli.path, "run", "--xray", xray.path, "--socks-port", String(port)]
+      let child = Process(); child.executableURL = node; child.arguments = [cli.path, "run", "--xray", xray.path, "--socks-port", String(port)] + (certificateAuthority.map { ["--ca-file", $0.path] } ?? [])
       let input = Pipe(); let output = Pipe(); let errors = Pipe(); child.standardInput = input; child.standardOutput = output; child.standardError = errors
       output.fileHandleForReading.readabilityHandler = { [weak self] handle in let text = String(data: handle.availableData, encoding: .utf8) ?? ""; DispatchQueue.main.async { self?.consume(text) } }
       errors.fileHandleForReading.readabilityHandler = { [weak self] handle in let text = String(data: handle.availableData, encoding: .utf8) ?? ""; if !text.isEmpty { DispatchQueue.main.async { self?.fail("Runtime failed without exposing profile data.") } } }

@@ -9,6 +9,7 @@ Full Xcode is required to build and launch the SwiftUI application. In a reposit
 1. Build a locally launchable development bundle: `./scripts/build-macos-app.sh`.
 2. Launch it: `open apps/macos/.build/REBEL.app`.
 3. In **Settings**, confirm the auto-discovered paths; correct only an unavailable development dependency.
+   For the controlled local TLS fixture only, provide its explicit absolute CA file in **Optional trusted CA file**. REBEL accepts only a regular absolute file and keeps TLS hostname verification enabled; do not set it for an untrusted source.
 4. In **Import**, paste a supported VLESS TLS or REALITY URI, give it a name, and choose **Validate and import**. The URI is stored in Keychain; UserDefaults contains only non-secret metadata.
 5. In **Profiles**, select, rename, favourite or delete a profile. Deletion removes its associated Keychain credential before metadata.
 6. In **Connection**, press **Connect**. `LISTENER_READY` means only that the owned loopback SOCKS process started. It does not mean remote internet traffic is verified.

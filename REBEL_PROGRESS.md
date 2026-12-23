@@ -1,5 +1,24 @@
 # REBEL progress
 
+## 2026-12-23 — Phase 15B native macOS build verification
+
+**Status:** DEVELOPMENT BUILD VERIFIED / RUNTIME EVIDENCE IN PROGRESS
+
+### Completed
+
+- Verified Full Xcode 27.3, Swift 6.4.4, macOS 27.2.1, arm64 and the macOS 27.3 SDK. `xcodebuild -checkFirstLaunchStatus` returned exit 69, but SwiftPM builds and tests completed with the selected Xcode toolchain.
+- Fixed a Foundation API compile error in native duration formatting; `swift test --package-path packages/apple-core`, `swift test --package-path apps/macos` and `swift build --package-path apps/macos --product REBEL` pass.
+- Built and launched an ad-hoc-signed local `REBEL.app` development bundle. Actual SwiftUI accessibility inspection confirmed Connection, Profiles, Import, Diagnostics and Settings screens render without a crash.
+- Added safe development-checkout runtime-path discovery. The launched app found the local Node executable, REBEL CLI and checksum-verified Xray binary without manual entry.
+- Imported a synthetic TLS VLESS profile through the actual SwiftUI screen, observed Keychain-backed import success, duplicate rejection, rename, favourite state and explicit deletion. The associated synthetic Keychain item was absent after deletion. A real Keychain round-trip test stored, read and removed synthetic data successfully.
+- Ran a temporary loopback-only VLESS/TLS fixture through the actual native adapter. The app reached `LISTENER_READY`, a controlled HTTP marker traversed its SOCKS listener, disconnect removed the listener and children, an owned-child termination reported `FAILED`, and terminating the active app also removed its owned listener and children.
+
+### Remaining limitations
+
+- Remote native-adapter traffic remains unverified; the verified native path uses only a temporary loopback server, synthetic credential and local CA.
+- The local bundle is ad-hoc signed only; App Sandbox, Developer ID signing, notarisation, NetworkExtension and system-VPN capability remain unverified.
+- No remote endpoint, public exit, DNS, route, system proxy or VPN setting was changed.
+
 ## 2026-12-05 — Phase 15 native macOS proxy application
 
 **Status:** IMPLEMENTED (development source and core) / **BLOCKED** (Full Xcode app build and authorised remote profile)
@@ -181,6 +200,7 @@ Complete Phase 02 peer lifecycle, diagnostics, and a Docker-isolated genuine tun
 
 - Added versioned SQLite migration storage for owners, sessions, servers, devices, and sanitised audit events.
 - Implemented a loopback-only single-owner management API with password hashing, opaque HMAC-indexed sessions, HttpOnly/SameSite cookies, CSRF protection, expiry, logout, and bounded login failure rate limiting.
+- Added an interactive, TTY-only owner-password reset/bootstrap utility. It preserves all existing records, expires the owner's existing sessions in place, and refuses ambiguous owner states.
 - Implemented server/device API contracts, database uniqueness constraints, explicit peer lifecycle states, and a default unavailable infrastructure adapter.
 - Added a test-only adapter that is rejected outside `NODE_ENV=test`; it never represents real VPN connectivity.
 - Fixed Core key generation: the previous `execFile` approach could not reliably pipe the generated private key to `wg pubkey`; the adapter now uses argument-only `spawn` with a five-second timeout.

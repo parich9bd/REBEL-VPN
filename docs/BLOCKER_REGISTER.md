@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | Trusted Xray runtime | Resolved by explicit owner approval | Official `v26.11.9` archive/digest and arm64 executable were independently checked. The verified Git-ignored binary ran normally after owner approval; no Gatekeeper control was bypassed. |
 | Genuine VLESS traffic | Resolved for controlled local evidence | Three consecutive loopback-only VLESS/TLS SOCKS runs returned the complete HTTP marker. Remote traffic remains separately blocked. |
+| Native macOS adapter traffic | Resolved for controlled local evidence | The built SwiftUI app imported a synthetic profile from Keychain, started the verified CLI/Xray path against a loopback-only VLESS/TLS fixture, carried the HTTP marker, and cleaned up on disconnect, child failure and app termination. Remote traffic remains separately blocked. |
 | macOS SwiftUI build | Resolved for development | Xcode 27.3 is selected; native core tests, SwiftUI executable build and ad-hoc-signed local `REBEL.app` launch were verified. `xcodebuild -checkFirstLaunchStatus` still returned exit 69, so complete first-launch steps if Xcode UI requires them. Distribution signing/notarisation remain unverified. |
 | iOS build/simulator | Signing/verification restriction | Xcode 27.3 and the iOS SDK are available, but no simulator build, signing team or device evidence has been completed. |
 | Packet Tunnel | Signing/engine requirement | Requires NetworkExtension entitlement, app/provider signing and a packet-processing engine that handles `packetFlow`. |

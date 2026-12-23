@@ -16,7 +16,8 @@ Protect device private keys, VPN configurations, management sessions, and server
 - The external-engine runtime requires an explicit absolute executable path, never invokes a shell, writes temporary JSON configuration mode `0600`, binds proxy listeners only to loopback, terminates only its owned child process, and removes temporary resources. It never changes host routes, DNS or system proxy settings.
 - The operational proxy CLI accepts a VLESS profile only on standard input, never as an argument or in output. It reports a redacted profile, runs only in the foreground and performs engine-native configuration validation before binding its loopback SOCKS listener. A supplied local CA file is an explicit absolute regular file used for TLS verification only; `allowInsecure` remains false.
 - External profile secrets remain outside the management SQLite database and API. The prototype has no browser secret import or engine execution endpoint.
-- The native macOS core uses Keychain items with `WhenUnlockedThisDeviceOnly`; failure prevents import rather than falling back to plain storage. The unbuilt SwiftUI shell does not yet persist non-secret profile metadata.
+- The native macOS core uses Keychain items with `WhenUnlockedThisDeviceOnly`; failure prevents import rather than falling back to plain storage. The SwiftUI app persists only non-secret profile metadata in UserDefaults.
+- The native adapter accepts a development TLS trust anchor only as an explicit absolute regular file and forwards it only to the reviewed CLI; it never enables insecure TLS. This supports controlled loopback verification without weakening production trust checks.
 - Apple profile lifecycle is now shared: duplicate detection precedes secret write, metadata-save failures roll back the new secret, and explicit deletion removes the linked credential. Shared code has no desktop process or NetworkExtension control path.
 - Subscription import is offline-only. It applies strict size/format limits, redacts previews and rejects local/private URL forms, but cannot be treated as DNS-rebinding-safe fetching. No subscription URL is stored by the management backend or forwarded through its API.
 - The transport foundation resolves all answers, rejects mixed/private results, pins one public address for the request and compares the remote socket address. It retains TLS hostname verification and rejects redirects. It is not exposed through the backend and has no authorised external integration evidence yet.
@@ -35,6 +36,8 @@ The generated initial client profile is IPv4-only (`0.0.0.0/0`). This avoids pre
 ## Database and authentication limits
 
 SQLite migrations are versioned and never reset an existing database. Node's bundled SQLite module is currently labelled experimental by Node 24; it is used to avoid an unreviewed native dependency for this single-owner MVP. Treat a Node SQLite stability change as a release blocker and reassess before production deployment.
+
+The interactive owner-password utility accepts the new password only through a TTY, requires at least 15 characters, uses the existing scrypt password hashing parameters, updates only the single owner record, and expires that owner's sessions in place. It can bootstrap an owner only when the users table is empty; it refuses ambiguous or inconsistent owner states.
 
 ## Infrastructure limits
 
