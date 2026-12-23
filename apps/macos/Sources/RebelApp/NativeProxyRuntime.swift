@@ -10,7 +10,7 @@ import RebelCore
   @Published private(set) var error: String?
   private var process: Process?
   private var startedAt: Date?
-  var duration: String { guard let startedAt else { return "—" }; return DateComponentsFormatter.localizedString(from: Date().timeIntervalSince(startedAt), unitsStyle: .abbreviated) ?? "—" }
+  var duration: String { guard let startedAt else { return "—" }; return DateComponentsFormatter.localizedString(from: DateComponents(second: Int(Date().timeIntervalSince(startedAt))), unitsStyle: .abbreviated) ?? "—" }
   func start(profile: ProfileMetadata, secrets: SecretStore, node: URL, cli: URL, xray: URL, port: Int) {
     guard state == .idle else { return }; guard node.path.hasPrefix("/"), cli.path.hasPrefix("/"), xray.path.hasPrefix("/"), (1024...65535).contains(port) else { fail("Invalid local runtime configuration."); return }
     do {

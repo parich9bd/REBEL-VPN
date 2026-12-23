@@ -1,12 +1,14 @@
 # macOS development
 
-Prerequisites: macOS 14+, Swift 6 and full Xcode for the SwiftUI executable target. On this development Mac, Command Line Tools and Swift 6.4.2 are available, but `/Applications/Xcode.app`, `xcodebuild`, signing identities and iOS SDK verification are unavailable.
+Prerequisites: macOS 14+, Swift 6 and full Xcode for the SwiftUI executable target. On the verified development Mac, Xcode 27.3, Swift 6.4.4, macOS 27.2.1, arm64 and the macOS 27.3 SDK are available. `xcodebuild -checkFirstLaunchStatus` still returned exit 69; build and tests work, but complete Xcode first-launch steps before relying on Xcode UI features that request them.
 
-With the currently available CLT toolchain, run the portable core tests:
+Run the portable core tests:
 
 ```sh
 cd apps/macos
 swift test
 ```
 
-After installing full Xcode and selecting it with `xcode-select`, run `swift build --product REBEL` to build the SwiftUI app. See `MACOS_USER_GUIDE.md` for the development-only explicit runtime-path workflow. Do not interpret a successful core test as a visual app verification, signed build, VPN test or NetworkExtension verification.
+Build the SwiftUI app with `swift build --product REBEL`, or make and launch the local development bundle with `./scripts/build-macos-app.sh && open apps/macos/.build/REBEL.app`. See `MACOS_USER_GUIDE.md` for the development runtime-path workflow. Do not interpret a successful build as distribution signing, VPN traffic, NetworkExtension or remote-connectivity verification.
+
+For concurrent local development, REBEL uses web port `3000` and API port `3002`; keep Vybern on `3001`.
