@@ -1,6 +1,6 @@
 import { createApp } from './app.js';
 import { SshWireGuardAdapter, UnavailableWireGuardAdapter } from './infrastructure.js';
-const port = Number(process.env.PORT ?? 3001);
+const port = Number(process.env.PORT ?? 3002);
 const owner = process.env.REBEL_OWNER_EMAIL && process.env.REBEL_OWNER_PASSWORD ? { email: process.env.REBEL_OWNER_EMAIL, password: process.env.REBEL_OWNER_PASSWORD } : undefined;
 if (process.env.NODE_ENV === 'production' && (!owner || !process.env.REBEL_SESSION_SECRET)) throw new Error('Production requires owner bootstrap credentials and REBEL_SESSION_SECRET.');
 const adapter = process.env.REBEL_INFRA_MODE === 'ssh'

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const backend = process.env.REBEL_BACKEND_URL ?? 'http://127.0.0.1:3001';
+const backend = process.env.REBEL_BACKEND_URL ?? 'http://127.0.0.1:3002';
 const allowed = new Set([
   'health', 'readiness', 'auth/login', 'auth/logout', 'auth/me', 'servers', 'devices', 'audit-events',
 ]);

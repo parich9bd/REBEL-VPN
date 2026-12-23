@@ -27,6 +27,10 @@ REBEL_OWNER_EMAIL=owner@example.com REBEL_OWNER_PASSWORD='15-or-more-unique-char
 npm run dev:web
 ```
 
+The REBEL web workspace uses port `3000` and its API uses port `3002` by default, keeping port `3001` available for the local Vybern project. Override only with `PORT` and `REBEL_BACKEND_URL` together.
+
+To reset the existing owner password (or bootstrap the first owner for an existing database with no users), run `npm run reset:owner-password` from an interactive terminal. The utility does not accept a password argument, expires that owner's existing sessions, and does not reset or delete database records.
+
 For the server bootstrap procedure and required human actions, see [docs/WIREGUARD_DEPLOYMENT.md](docs/WIREGUARD_DEPLOYMENT.md).
 The isolated Linux integration test is documented in [docs/LOCAL_INTEGRATION.md](docs/LOCAL_INTEGRATION.md).
 See [docs/API.md](docs/API.md) for secure local API setup and contract details.
