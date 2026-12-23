@@ -15,4 +15,7 @@ test('frontend does not persist session material or invent connectivity', () => 
   assert.doesNotMatch(source, /localStorage|sessionStorage|connected state|public IP/i);
   assert.match(source, /Web browsers cannot create a system-wide VPN tunnel/);
   assert.match(source, /UNAVAILABLE/);
+  const login = read('apps/web/components/login-screen.tsx');
+  assert.match(login, /status === 401/);
+  assert.match(login, /management service is unavailable/i);
 });
