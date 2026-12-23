@@ -19,6 +19,7 @@ packages/apple-core/.build/
 apps/ios/.build/
 /.build/
 .local/
+data/
 DerivedData/
 *.xcuserstate
 xcuserdata/
