@@ -37,3 +37,5 @@ Phase 15E menu bar controls are implemented for v0.1.0; connection controls and 
 
 OpenVPN Connect service selection and local aliases are available in the macOS development app. Import hand-off remains user-confirmed; Connect owns its profiles and credentials. End-to-end traffic and DNS verification remain separate work.
 
+Endpoint location labels are cached locally after an authorised lookup; refreshing and lifecycle management of changing DNS locations remain future work.
+

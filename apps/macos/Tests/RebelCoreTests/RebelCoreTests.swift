@@ -1,4 +1,9 @@
 import Testing
+@Test func endpointIdentityRequiresCompleteLocation() {
+  #expect(EndpointIdentity(number: 3, countryCode: "NO", country: "Norway", city: "Oslo").displayName == "🇳🇴 Norway · Oslo · REBEL 03")
+  #expect(EndpointIdentity(number: 4, countryCode: "NO", country: "Norway").displayName == "Unknown location · REBEL 04")
+  #expect(EndpointIdentity(number: 5, countryCode: "1A", country: "Test", city: "Test").displayName == "Unknown location · REBEL 05")
+}
 import Foundation
 import Darwin
 @testable import RebelCore

@@ -58,5 +58,7 @@ The restricted agent is designed for an explicitly authorised server only. It is
 
 OpenVPN Connect remains the owner of its registered profiles and credentials. REBEL stores service selection, local display aliases and favourites as non-secret preferences; removing a Connect profile is performed in Connect. macOS service status alone is not evidence of protected traffic or DNS.
 
+Endpoint geolocation can disclose a server IP and the requesting network address to the geolocation provider. The authorised one-time lookup sent only resolved public IPs over HTTPS to IPWHOIS; REBEL retains only approximate locations and does not automatically query the provider. Location is not a verified VPN exit.
+
 Do not post credentials or proof-of-concept details publicly. Report vulnerabilities privately to the project owner with reproduction steps and impact.
 

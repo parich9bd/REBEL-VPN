@@ -11,7 +11,11 @@ import RebelCore
     @Published private(set) var error: String?
     @Published private var aliases = UserDefaults.standard.dictionary(forKey: "rebel.openvpn.aliases") as? [String: String] ?? [:]
     @Published private var favourites = Set(UserDefaults.standard.stringArray(forKey: "rebel.openvpn.favourites") ?? [])
-    func name(for service: OpenVPNConnectService) -> String { aliases[service.id].flatMap { $0.isEmpty ? nil : $0 } ?? service.name }
+    @Published private var identities: [String: EndpointIdentity] = {
+        guard let json = UserDefaults.standard.string(forKey: "rebel.openvpn.endpointLocations"), let data = json.data(using: .utf8) else { return [:] }
+        return (try? JSONDecoder().decode([String: EndpointIdentity].self, from: data)) ?? [:]
+    }()
+    func name(for service: OpenVPNConnectService) -> String { aliases[service.id].flatMap { $0.isEmpty ? nil : $0 } ?? identities[service.id]?.displayName ?? "Unknown location" }
     func rename(_ service: OpenVPNConnectService, to name: String) { aliases[service.id] = String(name.prefix(120)); UserDefaults.standard.set(aliases, forKey: "rebel.openvpn.aliases") }
     func isFavourite(_ service: OpenVPNConnectService) -> Bool { favourites.contains(service.id) }
     func toggleFavourite(_ service: OpenVPNConnectService) { if !favourites.insert(service.id).inserted { favourites.remove(service.id) }; UserDefaults.standard.set(Array(favourites), forKey: "rebel.openvpn.favourites") }
@@ -23,6 +27,15 @@ import RebelCore
     func refresh() {
         guard let (code, output) = run(["list"]), code == 0 else { services = []; error = "Unable to read macOS VPN status."; return }
         services = OpenVPNConnectService.parse(output)
+        var changed = false
+        for id in services.map(\.id).sorted() where identities[id] == nil {
+            let next = (identities.values.map(\.number).max() ?? 0) + 1
+            identities[id] = EndpointIdentity(number: next)
+            changed = true
+        }
+        if changed, let data = try? JSONEncoder().encode(identities), let json = String(data: data, encoding: .utf8) {
+            UserDefaults.standard.set(json, forKey: "rebel.openvpn.endpointLocations")
+        }
         if !services.contains(where: { $0.id == selected }), !services.isEmpty { selected = activeService?.id ?? services.first?.id ?? "" }
         error = nil
     }
@@ -64,7 +77,7 @@ struct OpenVPNConnectView: View {
                 }
             }
             Text("macOS VPN status: \(controller.statusText)")
-            Text("Status is reported by macOS; traffic and DNS are not independently verified here.").font(.caption).foregroundStyle(.secondary)
+            Text("Locations approximate the server endpoint, not the VPN exit. Traffic and DNS are not independently verified.").font(.caption).foregroundStyle(.secondary)
             if let error = controller.error { Text(error).foregroundStyle(.red) }
         }.onAppear(perform: controller.refresh).onReceive(timer) { _ in controller.refresh() }
     }
@@ -83,7 +96,7 @@ struct OpenVPNProfilesList: View {
                     Button { controller.toggleFavourite(service) } label: { Image(systemName: controller.isFavourite(service) ? "star.fill" : "star") }.buttonStyle(.plain)
                 }
             }
-            Text("Names and favourites are local to REBEL. Manage or remove Connect profiles in OpenVPN Connect.").font(.caption).foregroundStyle(.secondary)
+            Text("Approximate endpoint locations, not verified VPN exits. Names and favourites are local to REBEL. Manage Connect profiles in OpenVPN Connect.").font(.caption).foregroundStyle(.secondary)
         }
     }
 }
