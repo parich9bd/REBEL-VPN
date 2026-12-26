@@ -24,6 +24,7 @@ cat > "$bundle_path/Contents/Info.plist" <<'PLIST'
   <key>CFBundleShortVersionString</key><string>0.1.0</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>NSHighResolutionCapable</key><true/>
+  <key>NSAppleEventsUsageDescription</key><string>REBEL controls your selected Tunnelblick profile and reads its reported status.</string>
 </dict></plist>
 PLIST
 codesign --force --sign - "$bundle_path"

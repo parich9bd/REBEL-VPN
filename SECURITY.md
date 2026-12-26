@@ -1,6 +1,6 @@
 # Security
 
-- Tunnelblick handoff opens an independently managed application or its official download page; REBEL neither accesses its credentials nor verifies its connection status. Installation and network changes require explicit owner approval.
+- Tunnelblick integration uses its public AppleScript interface and requires macOS Automation permission. Tunnelblick owns its profiles and credentials; its reported state does not establish traffic, routing or DNS evidence. Network changes require explicit owner approval.
 
 ## Threat model
 

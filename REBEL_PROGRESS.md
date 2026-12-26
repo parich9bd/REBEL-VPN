@@ -1,6 +1,6 @@
 # REBEL progress
 
-- Added a bilingual Tunnelblick external handoff and provider availability in Settings. Tunnelblick was not installed on this host; no installation or network changes were made. Its status is not inferred. Native OpenVPN remains disabled.
+- Tunnelblick 10.0.3 build 6610 was already present in Applications; its Developer ID signature and notarisation passed verification. The downloaded DMG checksum matched the official release. Settings now controls Tunnelblick-managed profiles via AppleScript and displays its reported state. Real tunnel operation and Automation permission remain untested; no network changes were made. Native OpenVPN remains disabled.
 
 ## OpenVPN foundation
 

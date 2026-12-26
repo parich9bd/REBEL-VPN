@@ -1,6 +1,6 @@
 # REBEL roadmap
 
-Tunnelblick: Settings provides an explicitly labelled external handoff and official download link. Profile selection, connection, disconnection and status remain in Tunnelblick; REBEL does not verify its connection. Installation and a real tunnel require owner action and approval. Direct integration remains unimplemented.
+Tunnelblick: Settings provides selection and control of Tunnelblick-managed profiles through AppleScript. A real tunnel and independent traffic, routing and DNS verification require owner approval and an authorised endpoint.
 
 OpenVPN: Keychain-backed username/password credential handling, private credential-file cleanup and synthetic owned-process recovery fixtures are implemented. OpenVPN dispatch remains disabled pending owner-approved `SMAppService.daemon` + bounded XPC packaging/signing and an authorised endpoint. A controlled tunnel test requires explicit owner approval before system networking changes.
 
