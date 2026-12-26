@@ -1,6 +1,6 @@
 # REBEL roadmap
 
-OpenVPN: a Homebrew-installed OpenVPN Community Edition ARM64 runtime is verified by receipt, version and crypto self-test, and is securely launched only from the Homebrew Cellar with Keychain-backed, private temporary configuration. Tunnelblick's public AppleScript automation is not used as a runtime API and its privileged helper is not reused. A controlled tunnel test still requires an authorised certificate-authenticated endpoint and explicit owner approval before any system networking change. Username/password profiles remain unavailable pending a secure credential-entry contract.
+OpenVPN: a Homebrew-installed OpenVPN Community Edition ARM64 runtime passed a version check and crypto self-test. OpenVPN dispatch is disabled pending an explicit networking approval gate, secure privileged lifecycle and credential integration. A controlled tunnel test requires an authorised endpoint and explicit owner approval before system networking changes.
 
 Phase 16C: packet framing safety regressions are covered offline. A reproducible Xray TUN/packetFlow fixture, authorised remote HTTPS evidence and menu-bar lifecycle verification remain outstanding; no paid membership is authorised.
 
