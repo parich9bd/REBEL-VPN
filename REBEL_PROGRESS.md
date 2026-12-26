@@ -1,5 +1,11 @@
 # REBEL progress
 
+## OpenVPN foundation
+
+- Added an offline, fail-closed synthetic profile inspector covering a narrow subset of TCP/UDP profiles, inline material, server certificate verification and detection of interactive credentials. Scripts, plugins, external references and unknown directives are rejected. This is not a full parser or permission to execute a profile; it does not validate certificate contents, cipher availability, or server compatibility.
+- No OpenVPN runtime has been installed, verified or executed. Native file import, Keychain integration, authentication, privileged network configuration and real connectivity are not yet implemented. Existing application-proxy functionality remains separate.
+- OpenVPN's community page lists Tunnelblick as an open-source macOS client; OpenVPN 2 is GPL-2.0 with exceptions, while OpenVPN 3 source has MPL-2.0/AGPL alternatives. Distribution and privileges need review before selecting a binary. No network settings were changed.
+
 ## Phase 16C — independent packet safety
 
 - Normalised sliced Foundation `Data` before indexed packet parsing and avoided identifying non-initial IPv4 fragment payload as UDP ports. Synthetic regression fixtures cover both cases; this is not packet transport or engine compatibility evidence.

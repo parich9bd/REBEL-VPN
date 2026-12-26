@@ -1,5 +1,7 @@
 # REBEL roadmap
 
+OpenVPN: offline conservative profile inspection is in progress. Native import/Keychain, verified ARM64 runtime, privilege design, controlled tunnel testing and explicit owner approval for system networking remain required; do not expose a Connect control before those prerequisites are met.
+
 Phase 16C: packet framing safety regressions are covered offline. A reproducible Xray TUN/packetFlow fixture, authorised remote HTTPS evidence and menu-bar lifecycle verification remain outstanding; no paid membership is authorised.
 
 Phase 16A: Xcode first-launch is complete. Signed Packet Tunnel entitlement, a reviewed packetFlow-compatible engine and controlled device evidence remain outstanding.
