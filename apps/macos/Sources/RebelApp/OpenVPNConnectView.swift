@@ -15,7 +15,9 @@ import RebelCore
         guard let json = UserDefaults.standard.string(forKey: "rebel.openvpn.endpointLocations"), let data = json.data(using: .utf8) else { return [:] }
         return (try? JSONDecoder().decode([String: EndpointIdentity].self, from: data)) ?? [:]
     }()
-    func name(for service: OpenVPNConnectService) -> String { aliases[service.id].flatMap { $0.isEmpty ? nil : $0 } ?? identities[service.id]?.displayName ?? "Unknown location" }
+    func isCustom(_ service: OpenVPNConnectService) -> Bool { aliases[service.id].map { !$0.isEmpty } ?? false }
+    func editableName(for service: OpenVPNConnectService) -> String { aliases[service.id].flatMap { $0.isEmpty ? nil : $0 } ?? identities[service.id]?.displayName ?? "Unknown location" }
+    func name(for service: OpenVPNConnectService) -> String { editableName(for: service) + (isCustom(service) ? " · Custom" : "") }
     func rename(_ service: OpenVPNConnectService, to name: String) { aliases[service.id] = String(name.prefix(120)); UserDefaults.standard.set(aliases, forKey: "rebel.openvpn.aliases") }
     func isFavourite(_ service: OpenVPNConnectService) -> Bool { favourites.contains(service.id) }
     func toggleFavourite(_ service: OpenVPNConnectService) { if !favourites.insert(service.id).inserted { favourites.remove(service.id) }; UserDefaults.standard.set(Array(favourites), forKey: "rebel.openvpn.favourites") }
@@ -77,7 +79,7 @@ struct OpenVPNConnectView: View {
                 }
             }
             Text("macOS VPN status: \(controller.statusText)")
-            Text("Locations approximate the server endpoint, not the VPN exit. Traffic and DNS are not independently verified.").font(.caption).foregroundStyle(.secondary)
+            Text("Custom names are unverified. Detected locations approximate the server endpoint, not the VPN exit. Traffic and DNS are not independently verified.").font(.caption).foregroundStyle(.secondary)
             if let error = controller.error { Text(error).foregroundStyle(.red) }
         }.onAppear(perform: controller.refresh).onReceive(timer) { _ in controller.refresh() }
     }
@@ -91,12 +93,13 @@ struct OpenVPNProfilesList: View {
             ForEach(controller.services) { service in
                 HStack {
                     Button { controller.selected = service.id } label: { Image(systemName: controller.selected == service.id ? "checkmark.circle.fill" : "circle") }.buttonStyle(.plain)
-                    TextField("Profile name", text: Binding(get: { controller.name(for: service) }, set: { controller.rename(service, to: $0) }))
+                    TextField("Profile name", text: Binding(get: { controller.editableName(for: service) }, set: { controller.rename(service, to: $0) }))
+                    if controller.isCustom(service) { Text("Custom · unverified").font(.caption).foregroundStyle(.secondary) }
                     Text(service.status).font(.caption).foregroundStyle(.secondary)
                     Button { controller.toggleFavourite(service) } label: { Image(systemName: controller.isFavourite(service) ? "star.fill" : "star") }.buttonStyle(.plain)
                 }
             }
-            Text("Approximate endpoint locations, not verified VPN exits. Names and favourites are local to REBEL. Manage Connect profiles in OpenVPN Connect.").font(.caption).foregroundStyle(.secondary)
+            Text("Custom names are unverified; detected locations are approximate endpoints, not verified VPN exits. Names and favourites are local to REBEL.").font(.caption).foregroundStyle(.secondary)
         }
     }
 }
