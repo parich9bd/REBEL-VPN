@@ -1,6 +1,6 @@
 # REBEL roadmap
 
-OpenVPN Connect: macOS service selection and start/stop requests use the documented `scutil --nc` interface; confirm live controls, permission handling, network restoration and DNS behaviour before release.
+OpenVPN Connect: macOS service selection and start/stop requests use the documented `scutil --nc` interface. v0.1.0 acceptance verified profile 95's connect/disconnect, `utun4` default routing, VPN DNS and restoration to the local route/DNS; continued leak protection and other profiles remain outside this evidence.
 
 Tunnelblick: Settings provides selection and control of Tunnelblick-managed profiles through AppleScript. A real tunnel and independent traffic, routing and DNS verification require owner approval and an authorised endpoint.
 
@@ -12,7 +12,7 @@ Phase 16A: Xcode first-launch is complete. Signed Packet Tunnel entitlement, a r
 
 Phase 16B: direct Xray gVisor TUN processing behind a `packetFlow` bridge is selected as the technical direction. The only candidate bridge (`SwiftyXrayKit`) remains unapproved pending source/XCFramework, licence, ARM64 and Xray-version review; tun2socks is rejected for this use. An enrolled Apple Developer Program team, entitlement provisioning and explicit approval for route/DNS tests remain required. Application proxy remains the available fallback.
 
-Phase 15E menu bar controls are implemented for development; active-session lifecycle and visual icon verification remain in progress.
+Phase 15E menu bar controls are implemented for v0.1.0; connection controls and status share the OpenVPN Connect controller across the Connection screen, sidebar and Menu Bar. Visual icon verification remains outstanding.
 
 | Phase | Status | Acceptance criteria |
 | --- | --- | --- |

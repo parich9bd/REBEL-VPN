@@ -1,6 +1,6 @@
 # REBEL progress
 
-- OpenVPN Connect profile 95 reported connected by macOS, with HTTPS and a public exit observed. Another VPN was simultaneously connected, so traffic attribution and DNS leak protection are not established. REBEL now exposes macOS OpenVPN Connect service selection and status through `scutil`; connect/disconnect controls have not been exercised against a live VPN.
+- macOS MVP v0.1.0 acceptance passed on 2026-12-26. REBEL's Connection screen, sidebar badge and Menu Bar now share the same OpenVPN Connect service controller. The authorised profile 95 (`@vasl_bashim[95]`) was connected, disconnected, and reconnected using the same documented `scutil --nc` start/stop path. While connected, macOS reported only that profile connected, the default route was `utun4`, DNS used `10.0.0.243` on `utun4`, and the observed public exit was `31.171.155.14`; on disconnect, the default route and primary DNS returned to `en0` / `192.168.1.1`. The owner confirmed YouTube playback. These checks establish the observed test state, not ongoing leak protection or a geographic claim.
 
 - Tunnelblick 10.0.3 build 6610 was already present in Applications; its Developer ID signature and notarisation passed verification. The downloaded DMG checksum matched the official release. Settings now controls Tunnelblick-managed profiles via AppleScript and displays its reported state. Real tunnel operation and Automation permission remain untested; no network changes were made. Native OpenVPN remains disabled.
 
