@@ -1,6 +1,6 @@
 # REBEL roadmap
 
-OpenVPN: a Homebrew-installed OpenVPN Community Edition ARM64 runtime passed a version check and crypto self-test. OpenVPN dispatch is disabled pending an explicit networking approval gate, secure privileged lifecycle and credential integration. A controlled tunnel test requires an authorised endpoint and explicit owner approval before system networking changes.
+OpenVPN: Keychain-backed username/password credential handling, private credential-file cleanup and synthetic owned-process recovery fixtures are implemented. OpenVPN dispatch remains disabled pending owner-approved `SMAppService.daemon` + bounded XPC packaging/signing and an authorised endpoint. A controlled tunnel test requires explicit owner approval before system networking changes.
 
 Phase 16C: packet framing safety regressions are covered offline. A reproducible Xray TUN/packetFlow fixture, authorised remote HTTPS evidence and menu-bar lifecycle verification remain outstanding; no paid membership is authorised.
 
