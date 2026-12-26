@@ -344,6 +344,7 @@ Complete Phase 02 peer lifecycle, diagnostics, and a Docker-isolated genuine tun
 - macOS OpenVPN Connect management: registered macOS services are selectable from Profiles, Connection, Settings and the menu bar; profile names and favourites are local to REBEL. Service status does not establish traffic or DNS evidence. Desktop profiles 91–96 and 98 are registered in OpenVPN Connect; REBEL does not require a second copy for these services.
 - Endpoint labels use locally cached, approximate IP geolocation and stable per-service numbers. Unknown or inconsistent results remain unknown; endpoint location does not establish the VPN exit location. No automatic location refresh is enabled.
 - User-provided custom server names are labelled as unverified and remain separate from cached endpoint metadata.
+- macOS v0.2 development adds a rolling traffic chart and compact menu using service-associated utun counters when macOS exposes an unambiguous interface. Traffic totals and duration cover observation by REBEL; reconnects, counter resets and missing attribution clear the sample history. Interface counters alone do not verify VPN exit or DNS.
 - Remote encrypted tunnel: BLOCKED.
 - SSH management to an authorised host: BLOCKED.
 - Public exit IP, DNS routing, IPv6 safety, kill switch, restricted-network success, and Apple device connection: BLOCKED.

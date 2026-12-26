@@ -60,6 +60,7 @@ OpenVPN Connect remains the owner of its registered profiles and credentials. RE
 
 Endpoint geolocation can disclose a server IP and the requesting network address to the geolocation provider. The authorised one-time lookup sent only resolved public IPs over HTTPS to IPWHOIS; REBEL retains only approximate locations and does not automatically query the provider. Location is not a verified VPN exit.
 Custom aliases are user-supplied names, not evidence of endpoint or exit location; they do not overwrite cached location metadata.
+Traffic statistics require an unambiguous macOS service-to-utun mapping. They do not use aggregate system traffic and do not establish exit, routing or DNS protection. Counter resets or missing attribution clear observed totals.
 
 Do not post credentials or proof-of-concept details publicly. Report vulnerabilities privately to the project owner with reproduction steps and impact.
 

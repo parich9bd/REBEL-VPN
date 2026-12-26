@@ -39,4 +39,5 @@ OpenVPN Connect service selection and local aliases are available in the macOS d
 
 Endpoint location labels are cached locally after an authorised lookup; refreshing and lifecycle management of changing DNS locations remain future work.
 Custom aliases remain distinct from location metadata and are labelled unverified.
+The macOS traffic view reports only service-associated tunnel-interface counters and observed duration; full-session totals across app restarts and independent exit/DNS verification remain future work.
 

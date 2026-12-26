@@ -60,7 +60,6 @@ import RebelCore
 
 struct OpenVPNConnectView: View {
     @ObservedObject var controller: OpenVPNConnectController = OpenVPNConnectController()
-    private let timer = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -81,7 +80,7 @@ struct OpenVPNConnectView: View {
             Text("macOS VPN status: \(controller.statusText)")
             Text("Custom names are unverified. Detected locations approximate the server endpoint, not the VPN exit. Traffic and DNS are not independently verified.").font(.caption).foregroundStyle(.secondary)
             if let error = controller.error { Text(error).foregroundStyle(.red) }
-        }.onAppear(perform: controller.refresh).onReceive(timer) { _ in controller.refresh() }
+        }.onAppear(perform: controller.refresh)
     }
 }
 

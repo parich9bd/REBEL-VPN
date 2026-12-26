@@ -2,18 +2,19 @@ import SwiftUI
 import AppKit
 import RebelCore
 
-private enum RebelTheme { static let background=Color(red:0.031,green:0.031,blue:0.031); static let surface=Color(red:0.078,green:0.078,blue:0.078); static let elevated=Color(red:0.11,green:0.11,blue:0.118); static let accent=Color(red:1,green:0.23,blue:0.19); static let primary=Color(red:0.96,green:0.96,blue:0.96); static let secondary=Color(red:0.57,green:0.57,blue:0.57); static let border=Color.white.opacity(0.10) }
+private enum RebelTheme { static let background=Color.black; static let surface=Color(red:0.078,green:0.078,blue:0.078); static let elevated=Color(red:0.11,green:0.11,blue:0.118); static let accent=Color(red:1,green:59/255,blue:48/255); static let primary=Color(red:0.96,green:0.96,blue:0.96); static let secondary=Color(red:0.57,green:0.57,blue:0.57); static let border=Color.white.opacity(0.10) }
 private enum DevelopmentRuntimePaths { private static func root() -> URL? { for start in [Bundle.main.bundleURL,URL(fileURLWithPath:FileManager.default.currentDirectoryPath,isDirectory:true)] { var p=start; while p.path != "/" { if FileManager.default.fileExists(atPath:p.appending(path:"scripts/rebel-proxy.js").path) { return p }; p.deleteLastPathComponent() } }; return nil }; static var node:String { ["/opt/homebrew/bin/node","/usr/local/bin/node"].first(where:FileManager.default.isExecutableFile(atPath:)) ?? "" }; static var cli:String { root()?.appending(path:"scripts/rebel-proxy.js").path ?? "" }; static var xray:String { root()?.appending(path:".local/engines/xray/v26.11.9/xray").path ?? "" } }
 private enum Tab:String,CaseIterable,Identifiable { case connection,profiles,`import`,diagnostics,settings; var id:String { rawValue }; var icon:String { switch self { case .connection:"bolt.shield.fill";case .profiles:"rectangle.stack.fill";case .import:"arrow.down.doc.fill";case .diagnostics:"waveform.path.ecg";case .settings:"gearshape.fill" } } }
 
 @MainActor private final class AppSession: ObservableObject {
  @Published var profiles: [ProfileMetadata] = []
  @Published var selected: UUID?
- let openVPN = OpenVPNConnectController()
+ let openVPN: OpenVPNConnectController
+ let statistics: VPNStatistics
  let runtime = NativeProxyRuntime()
  let secrets = KeychainSecretStore()
  let metadata = PreferencesMetadataStore()
- init() { profiles = (try? ProfileRepository(secrets: secrets, metadata: metadata).profiles()) ?? []; selected = profiles.first?.id; openVPN.refresh() }
+ init() { let vpn = OpenVPNConnectController(); vpn.refresh(); openVPN = vpn; statistics = VPNStatistics(vpn: vpn); profiles = (try? ProfileRepository(secrets: secrets, metadata: metadata).profiles()) ?? []; selected = profiles.first?.id }
  func toggle() {
   if runtime.state == .starting || runtime.state == .listener { runtime.stop(); return }
   guard let profile = profiles.first(where: { $0.id == selected }) else { return }
@@ -26,50 +27,60 @@ private enum Tab:String,CaseIterable,Identifiable { case connection,profiles,`im
  @StateObject private var session = AppSession()
  var body:some Scene {
   WindowGroup(id: "main") { ContentView(session: session).onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in session.runtime.stop() } }.defaultSize(width:1120,height:740).windowResizability(.contentMinSize)
-  MenuBarExtra { QuickMenu(session: session, openVPN: session.openVPN) } label: { MenuBarLabel(openVPN: session.openVPN) }
+  MenuBarExtra { QuickMenu(session: session, openVPN: session.openVPN, statistics: session.statistics) } label: { MenuBarLabel(openVPN: session.openVPN) }.menuBarExtraStyle(.window)
  }
 }
 private struct MenuBarLabel: View {
  @ObservedObject var openVPN: OpenVPNConnectController
  var body: some View { HStack(spacing: 2) { Image(nsImage: Self.icon); if openVPN.isConnected { Image(systemName: "circle.fill").font(.system(size: 7, weight: .bold)) } }.accessibilityLabel(accessibilityStatus) }
- private var accessibilityStatus: String { openVPN.isConnected ? "REBEL: OpenVPN Connect connected; traffic unverified" : "REBEL: disconnected" }
+ private var accessibilityStatus: String { openVPN.isConnected ? "REBEL: OpenVPN Connect connected; traffic unverified" : "REBEL: \(openVPN.statusText)" }
  private static let icon: NSImage = { let image = NSImage(size: NSSize(width: 20, height: 20), flipped: false) { _ in
-  NSColor.black.setStroke(); let shield = NSBezierPath(); shield.move(to: NSPoint(x: 10, y: 18)); shield.line(to: NSPoint(x: 17, y: 15)); shield.line(to: NSPoint(x: 16, y: 7)); shield.line(to: NSPoint(x: 10, y: 2)); shield.line(to: NSPoint(x: 4, y: 7)); shield.line(to: NSPoint(x: 3, y: 15)); shield.close(); shield.lineWidth = 1.5; shield.lineJoinStyle = .round; shield.stroke()
-  NSColor.black.setFill(); let r = NSBezierPath(); r.move(to: NSPoint(x: 7, y: 5.5)); r.line(to: NSPoint(x: 7, y: 14)); r.line(to: NSPoint(x: 11.5, y: 14)); r.line(to: NSPoint(x: 13.5, y: 12.5)); r.line(to: NSPoint(x: 13.5, y: 10.5)); r.line(to: NSPoint(x: 12, y: 9.5)); r.line(to: NSPoint(x: 14, y: 5.5)); r.line(to: NSPoint(x: 11.8, y: 5.5)); r.line(to: NSPoint(x: 10.1, y: 9)); r.line(to: NSPoint(x: 8.8, y: 9)); r.line(to: NSPoint(x: 8.8, y: 5.5)); r.close(); r.fill(); NSColor.clear.setFill(); NSRect(x: 8.8, y: 10.5, width: 2.8, height: 1.8).fill(using: .copy); return true }; image.isTemplate = true; return image }()
+  NSColor.black.setFill(); let r = NSBezierPath(); r.move(to: NSPoint(x: 4, y: 3)); r.line(to: NSPoint(x: 4, y: 17)); r.line(to: NSPoint(x: 12, y: 17)); r.line(to: NSPoint(x: 16, y: 14)); r.line(to: NSPoint(x: 16, y: 10)); r.line(to: NSPoint(x: 13, y: 8)); r.line(to: NSPoint(x: 17, y: 3)); r.line(to: NSPoint(x: 13, y: 3)); r.line(to: NSPoint(x: 9.5, y: 8)); r.line(to: NSPoint(x: 7.5, y: 8)); r.line(to: NSPoint(x: 7.5, y: 3)); r.close(); r.fill(); NSColor.clear.setFill(); NSRect(x: 7.5, y: 11, width: 5, height: 3).fill(using: .copy); return true }; image.isTemplate = true; return image }()
 }
 private struct QuickMenu: View {
  @ObservedObject var session: AppSession
  @ObservedObject var openVPN: OpenVPNConnectController
- @AppStorage("rebel.language") private var persian = false
+ @ObservedObject var statistics: VPNStatistics
  @Environment(\.openWindow) private var openWindow
  var body: some View {
-  Text(persian ? "OpenVPN Connect · وضعیت macOS" : "OpenVPN Connect · macOS status")
-  Text(status)
-  if let error = openVPN.error { Text(error) }
-  Divider()
-  Menu(persian ? "پروفایل" : "Profile") {
-   if openVPN.services.isEmpty { Text(persian ? "پروفایل OpenVPN وجود ندارد" : "No OpenVPN Connect profiles") }
-   ForEach(openVPN.services) { profile in Button { openVPN.selected = profile.id } label: { if openVPN.selected == profile.id { Label(openVPN.name(for: profile), systemImage: "checkmark") } else { Text(openVPN.name(for: profile)) } } }
-  }
-  Button(openVPN.isConnected ? (persian ? "قطع اتصال" : "Disconnect") : (persian ? "اتصال" : "Connect")) { openVPN.toggle() }.disabled(!openVPN.isConnected && openVPN.service == nil)
-  Divider()
-  Button(persian ? "باز کردن REBEL" : "Open REBEL") { openWindow(id: "main"); NSApp.activate(ignoringOtherApps: true) }
-  Button(persian ? "خروج" : "Quit REBEL") { session.runtime.stop(); NSApp.terminate(nil) }
+  VStack(alignment: .leading, spacing: 12) {
+   HStack { Text("REBEL").font(.headline.weight(.black)); Spacer(); Text(openVPN.statusText).font(.caption).foregroundStyle(.secondary) }
+   Picker("Server", selection: $openVPN.selected) {
+    Text("Select a profile").tag("")
+    ForEach(openVPN.services) { Text(openVPN.name(for: $0)).tag($0.id) }
+   }
+   HStack { Text("Observed duration"); Spacer(); Text(duration).monospacedDigit() }.font(.caption).foregroundStyle(.secondary)
+   HStack { Text("↓ \(speed(statistics.history.samples.last?.download))").foregroundStyle(RebelTheme.accent); Spacer(); Text("↑ \(speed(statistics.history.samples.last?.upload))").foregroundStyle(.gray) }.font(.caption.monospacedDigit())
+   if let error = openVPN.error { Text(error).font(.caption).foregroundStyle(.red) }
+   Divider()
+   Button(openVPN.isConnected ? "Disconnect" : "Connect") { openVPN.toggle() }.disabled(!openVPN.isConnected && openVPN.service == nil)
+   Button("Open REBEL") { openWindow(id: "main"); NSApp.activate(ignoringOtherApps: true) }
+   Button("Quit REBEL") { session.runtime.stop(); NSApp.terminate(nil) }
+  }.padding(16).frame(width: 290).preferredColorScheme(.dark)
  }
- private var status: String { openVPN.isConnected ? (persian ? "متصل؛ ترافیک تأیید نشده" : "Connected; traffic unverified") : openVPN.statusText }
+ private func speed(_ value: Double?) -> String {
+  guard statistics.available, let value else { return "Unavailable" }
+  return ByteCountFormatter.string(fromByteCount: Int64(max(0, value)), countStyle: .binary) + "/s"
+ }
+ private var duration: String {
+  guard let value = statistics.observedDuration else { return "Unavailable" }
+  let seconds = Int(value)
+  return String(format:"%02d:%02d:%02d", seconds / 3600, (seconds / 60) % 60, seconds % 60)
+  }
 }
 private struct ContentView:View {
  @ObservedObject var session: AppSession
  @State private var tab:Tab = .connection; @AppStorage("rebel.language") private var persian=false
  private var runtime: NativeProxyRuntime { session.runtime }; private var profiles: [ProfileMetadata] { session.profiles }; private var selected: UUID? { session.selected }; private var secrets: KeychainSecretStore { session.secrets }; private var metadata: PreferencesMetadataStore { session.metadata }; private var profile:ProfileMetadata? { profiles.first(where:{$0.id==selected}) }
- var body:some View { NavigationSplitView { VStack(spacing:0) { VStack(alignment:.leading,spacing:4) { Text("REBEL").font(.system(size:28,weight:.black,design:.rounded)); Text("VPN · OPENVPN CONNECT").font(.caption2.weight(.bold)).tracking(1.5).foregroundStyle(RebelTheme.accent) }.frame(maxWidth:.infinity,alignment:.leading).padding(22); List(Tab.allCases,selection:$tab) { Label(title($0),systemImage:$0.icon).tag($0) }.listStyle(.sidebar); Spacer(); StatusBadge(openVPN:session.openVPN).frame(maxWidth:.infinity,alignment:.leading).padding(18) }.background(RebelTheme.surface) } detail: { Group { switch tab { case .connection: ConnectionScreen(openVPN:session.openVPN); case .profiles: ProfilesScreen(openVPN:session.openVPN,profiles:$session.profiles,selected:$session.selected,metadata:metadata,secrets:secrets,importProfile:{ tab = .import }); case .import: ImportScreen(profiles:$session.profiles,selected:$session.selected,metadata:metadata,secrets:secrets,done:{ tab = .connection }); case .diagnostics: DiagnosticsScreen(runtime:runtime,profile:profile); case .settings: SettingsScreen(persian:$persian,openVPN:session.openVPN) } }.environment(\.layoutDirection,persian ? .rightToLeft:.leftToRight).frame(maxWidth:.infinity,maxHeight:.infinity).background(RebelTheme.background) }.preferredColorScheme(.dark).task { reload(); session.openVPN.refresh() }.onReceive(NotificationCenter.default.publisher(for:NSApplication.willTerminateNotification)) { _ in runtime.stop() } }
+ var body:some View { NavigationSplitView { VStack(spacing:0) { VStack(alignment:.leading,spacing:4) { Text("REBEL").font(.system(size:28,weight:.black,design:.rounded)); Text("VPN · OPENVPN CONNECT").font(.caption2.weight(.bold)).tracking(1.5).foregroundStyle(RebelTheme.accent) }.frame(maxWidth:.infinity,alignment:.leading).padding(22); List(Tab.allCases,selection:$tab) { Label(title($0),systemImage:$0.icon).tag($0) }.listStyle(.sidebar); Spacer(); StatusBadge(openVPN:session.openVPN).frame(maxWidth:.infinity,alignment:.leading).padding(18) }.background(RebelTheme.surface) } detail: { Group { switch tab { case .connection: ConnectionScreen(statistics:session.statistics,openVPN:session.openVPN); case .profiles: ProfilesScreen(openVPN:session.openVPN,profiles:$session.profiles,selected:$session.selected,metadata:metadata,secrets:secrets,importProfile:{ tab = .import }); case .import: ImportScreen(profiles:$session.profiles,selected:$session.selected,metadata:metadata,secrets:secrets,done:{ tab = .connection }); case .diagnostics: DiagnosticsScreen(runtime:runtime,profile:profile); case .settings: SettingsScreen(persian:$persian,openVPN:session.openVPN) } }.environment(\.layoutDirection,persian ? .rightToLeft:.leftToRight).frame(maxWidth:.infinity,maxHeight:.infinity).background(RebelTheme.background) }.preferredColorScheme(.dark).task { reload(); session.openVPN.refresh() }.onReceive(NotificationCenter.default.publisher(for:NSApplication.willTerminateNotification)) { _ in runtime.stop() } }
  private func reload() { session.profiles=(try? ProfileRepository(secrets:secrets,metadata:metadata).profiles()) ?? []; if selected == nil || !profiles.contains(where:{$0.id==selected}) { session.selected=profiles.first?.id } }; private func title(_ item:Tab)->String { persian ? ["اتصال","پروفایل‌ها","ورود","عیب‌یابی","تنظیمات"][Tab.allCases.firstIndex(of:item)!] : item.rawValue.capitalized }
 }
 private struct StatusBadge:View { @ObservedObject var openVPN:OpenVPNConnectController; var body:some View { Label(openVPN.isConnected ? "OpenVPN connected":(openVPN.statusText == "Disconnected" ? "OpenVPN disconnected":"OpenVPN status unknown"),systemImage:openVPN.isConnected ? "checkmark.shield.fill":"circle").font(.caption.weight(.bold)).foregroundStyle(openVPN.isConnected ? .green:RebelTheme.secondary).padding(.horizontal,10).padding(.vertical,7).background((openVPN.isConnected ? Color.green:RebelTheme.secondary).opacity(0.13),in:Capsule()) } }
 
 private struct ConnectionScreen:View {
+ @ObservedObject var statistics:VPNStatistics
  @ObservedObject var openVPN:OpenVPNConnectController
- var body:some View { ScrollView { VStack(spacing:30) { HStack { VStack(alignment:.leading,spacing:6) { Text("REBEL VPN").font(.system(size:15,weight:.bold)).tracking(2); Text("OpenVPN Connect control").font(.title2.weight(.medium)).foregroundStyle(RebelTheme.secondary) }; Spacer(); Label("macOS VPN",systemImage:"lock.shield").foregroundStyle(RebelTheme.secondary) }.padding(.top,36); VStack(spacing:18) { Button(action:openVPN.toggle) { ZStack { Circle().fill(openVPN.isConnected ? Color.green.opacity(0.72):RebelTheme.accent.opacity(0.9)).frame(width:210,height:210); Circle().stroke((openVPN.isConnected ? Color.green:RebelTheme.accent).opacity(0.75),lineWidth:1).frame(width:228,height:228); Image(systemName:openVPN.isConnected ? "power":"bolt.fill").font(.system(size:46)).foregroundStyle(.white) } }.buttonStyle(.plain).accessibilityLabel(openVPN.isConnected ? "Disconnect OpenVPN Connect":"Connect OpenVPN Connect"); Text(openVPN.isConnected ? "Connected":openVPN.statusText).font(.system(size:28,weight:.bold,design:.rounded)); Text(openVPN.isConnected ? "macos reports an OpenVPN Connect service as connected." : "Select an OpenVPN Connect profile, then connect.").foregroundStyle(RebelTheme.secondary).multilineTextAlignment(.center) }; OpenVPNConnectView(controller:openVPN).frame(maxWidth:760,alignment:.leading).padding(18).background(RebelTheme.elevated,in:RoundedRectangle(cornerRadius:20)); HStack(spacing:12) { Evidence("Provider","OpenVPN Connect","lock.shield"); Evidence("Traffic","Not measured","checkmark.seal"); Evidence("Status",openVPN.statusText,"waveform.path.ecg") }.frame(maxWidth:760); Text("macOS service status does not independently prove traffic, exit IP, routing or DNS.").font(.caption).foregroundStyle(RebelTheme.secondary).multilineTextAlignment(.center).padding(.bottom,36) }.padding(.horizontal,42).frame(maxWidth:900).frame(maxWidth:.infinity) } }
+ var body:some View { ScrollView { VStack(spacing:30) { HStack { VStack(alignment:.leading,spacing:6) { Text("REBEL VPN").font(.system(size:15,weight:.bold)).tracking(2); Text("OpenVPN Connect control").font(.title2.weight(.medium)).foregroundStyle(RebelTheme.secondary) }; Spacer(); Label("macOS VPN",systemImage:"lock.shield").foregroundStyle(RebelTheme.secondary) }.padding(.top,36); VStack(spacing:18) { Button(action:openVPN.toggle) { ZStack { Circle().fill(openVPN.isConnected ? Color.green.opacity(0.72):RebelTheme.accent.opacity(0.9)).frame(width:210,height:210); Circle().stroke((openVPN.isConnected ? Color.green:RebelTheme.accent).opacity(0.75),lineWidth:1).frame(width:228,height:228); Image(systemName:openVPN.isConnected ? "power":"bolt.fill").font(.system(size:46)).foregroundStyle(.white) } }.buttonStyle(.plain).accessibilityLabel(openVPN.isConnected ? "Disconnect OpenVPN Connect":"Connect OpenVPN Connect"); Text(openVPN.isConnected ? "Connected":openVPN.statusText).font(.system(size:28,weight:.bold,design:.rounded)); Text(openVPN.isConnected ? "macos reports an OpenVPN Connect service as connected." : "Select an OpenVPN Connect profile, then connect.").foregroundStyle(RebelTheme.secondary).multilineTextAlignment(.center) }; OpenVPNConnectView(controller:openVPN).frame(maxWidth:760,alignment:.leading).padding(18).background(RebelTheme.elevated,in:RoundedRectangle(cornerRadius:20)); TrafficView(statistics:statistics).frame(maxWidth:760); HStack(spacing:12) { Evidence("Provider","OpenVPN Connect","lock.shield"); Evidence("Traffic",statistics.available ? "Tunnel counters" : "Unavailable","checkmark.seal"); Evidence("Status",openVPN.statusText,"waveform.path.ecg") }.frame(maxWidth:760); Text("macOS service status does not independently prove traffic, exit IP, routing or DNS.").font(.caption).foregroundStyle(RebelTheme.secondary).multilineTextAlignment(.center).padding(.bottom,36) }.padding(.horizontal,42).frame(maxWidth:900).frame(maxWidth:.infinity) } }
 }
 private struct Evidence:View { let title:String;let value:String;let icon:String; init(_ title:String,_ value:String,_ icon:String){self.title=title;self.value=value;self.icon=icon}; var body:some View { VStack(alignment:.leading,spacing:9) { Image(systemName:icon).foregroundStyle(RebelTheme.secondary); Text(title.uppercased()).font(.caption2.weight(.bold)).tracking(1).foregroundStyle(RebelTheme.secondary); Text(value).font(.subheadline.weight(.medium)).lineLimit(1) }.frame(maxWidth:.infinity,alignment:.leading).padding(16).background(RebelTheme.surface,in:RoundedRectangle(cornerRadius:16)).overlay(RoundedRectangle(cornerRadius:16).stroke(RebelTheme.border)) } }
 

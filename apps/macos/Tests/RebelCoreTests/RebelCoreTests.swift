@@ -8,6 +8,24 @@ import Foundation
 import Darwin
 @testable import RebelCore
 
+@Test func trafficHistoryHandlesCountersAndInterfaceChanges() {
+  var history = TrafficHistory(); let start = Date(timeIntervalSince1970: 100)
+  history.record(interface: "utun1", received: 100, sent: 200, at: start)
+  #expect(history.samples.isEmpty)
+  history.record(interface: "utun1", received: 300, sent: 250, at: start.addingTimeInterval(2))
+  #expect(history.samples.last?.download == 100)
+  #expect(history.samples.last?.upload == 25)
+  #expect(history.downloaded == 200 && history.uploaded == 50)
+  history.record(interface: "utun1", received: 10, sent: 5, at: start.addingTimeInterval(3))
+  #expect(history.samples.isEmpty && history.downloaded == 0)
+  history.record(interface: "utun2", received: 1000, sent: 1000, at: start.addingTimeInterval(4))
+  #expect(history.samples.isEmpty && history.uploaded == 0)
+  history.record(interface: "utun2", received: 1010, sent: 1020, at: start.addingTimeInterval(5))
+  history.record(interface: "utun2", received: 1020, sent: 1030, at: start.addingTimeInterval(70))
+  #expect(history.samples.count == 1)
+  history.reset(); #expect(history.samples.isEmpty && history.downloaded == 0)
+}
+
 @Test func realityProfileParsesWithoutMetadataSecret() throws { let profile = try ProfileImporter.parse("vless://123e4567-e89b-42d3-a456-426614174000@edge.example.com:443?security=reality&type=grpc&pbk=key&sni=cdn.example.com&serviceName=grpc"); #expect(profile.metadata.protocolName == "VLESS"); #expect(!profile.metadata.endpoint.contains("123e")); #expect(profile.secret.hasPrefix("vless://")) }
 @Test func plaintextVlessIsRejected() { #expect(throws: ProfileError.self) { try ProfileImporter.parse("vless://123e4567-e89b-42d3-a456-426614174000@edge.example.com:443?security=none") } }
 @Test func listenerIsNotAConnection() { let controller = ConnectionController(); controller.localListenerReady(); #expect(controller.snapshot.state == .connecting); #expect(!controller.snapshot.proxyVerified); #expect(!controller.snapshot.systemVpnVerified) }
