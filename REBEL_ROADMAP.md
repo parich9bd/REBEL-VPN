@@ -1,5 +1,7 @@
 # REBEL roadmap
 
+Phase 16C: packet framing safety regressions are covered offline. A reproducible Xray TUN/packetFlow fixture, authorised remote HTTPS evidence and menu-bar lifecycle verification remain outstanding; no paid membership is authorised.
+
 Phase 16A: Xcode first-launch is complete. Signed Packet Tunnel entitlement, a reviewed packetFlow-compatible engine and controlled device evidence remain outstanding.
 
 Phase 16B: direct Xray gVisor TUN processing behind a `packetFlow` bridge is selected as the technical direction. The only candidate bridge (`SwiftyXrayKit`) remains unapproved pending source/XCFramework, licence, ARM64 and Xray-version review; tun2socks is rejected for this use. An enrolled Apple Developer Program team, entitlement provisioning and explicit approval for route/DNS tests remain required. Application proxy remains the available fallback.

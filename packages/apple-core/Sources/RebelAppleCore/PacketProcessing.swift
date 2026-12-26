@@ -1,13 +1,13 @@
 import Foundation
 
-/// A validated raw IP packet. This is intentionally transport-neutral: it does
+/// A raw IP packet. This is intentionally transport-neutral: it does
 /// not create a TUN device, modify routes, or imply a working VPN tunnel.
 public struct IPPacket: Sendable, Equatable {
   public let data: Data
   public let family: PacketAddressFamily
 
   public init(data: Data, family: PacketAddressFamily) {
-    self.data = data
+    self.data = Data(data)
     self.family = family
   }
 }
@@ -51,7 +51,8 @@ public enum PacketInspector {
             totalLength >= headerLength, totalLength == packet.data.count else {
         throw PacketProcessingError.malformedPacket
       }
-      return inspection(protocolByte: packet.data[9], transportOffset: headerLength, data: packet.data)
+      let fragmentOffset = (Int(packet.data[6] & 0x1f) << 8) | Int(packet.data[7])
+      return inspection(protocolByte: packet.data[9], transportOffset: headerLength, data: packet.data, canInspectPorts: fragmentOffset == 0)
     case .ipv6:
       guard first >> 4 == 6, packet.data.count >= 40 else { throw PacketProcessingError.malformedPacket }
       let payloadLength = Int(packet.data[4]) << 8 | Int(packet.data[5])
@@ -64,7 +65,7 @@ public enum PacketInspector {
     }
   }
 
-  private static func inspection(protocolByte: UInt8, transportOffset: Int, data: Data) -> PacketInspection {
+  private static func inspection(protocolByte: UInt8, transportOffset: Int, data: Data, canInspectPorts: Bool = true) -> PacketInspection {
     let transport: IPTransport
     switch protocolByte {
     case 6: transport = .tcp
@@ -72,7 +73,7 @@ public enum PacketInspector {
     default: transport = .other(protocolByte)
     }
     let isDNS: Bool
-    if protocolByte == 17, data.count >= transportOffset + 8 {
+    if canInspectPorts, protocolByte == 17, data.count >= transportOffset + 8 {
       let sourcePort = Int(data[transportOffset]) << 8 | Int(data[transportOffset + 1])
       let destinationPort = Int(data[transportOffset + 2]) << 8 | Int(data[transportOffset + 3])
       let udpLength = Int(data[transportOffset + 4]) << 8 | Int(data[transportOffset + 5])

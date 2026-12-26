@@ -32,6 +32,17 @@ private func ipv4UDP(sourcePort: UInt16 = 53000, destinationPort: UInt16 = 53) -
   #expect(packet.data.count == 28)
 }
 
+@Test func slicedDataAndNoninitialFragmentsAreSafe() throws {
+  let packet = ipv4UDP()
+  var prefixed = Data([0, 0])
+  prefixed.append(packet.data)
+  let sliced = IPPacket(data: prefixed.dropFirst(2), family: .ipv4)
+  #expect(try PacketInspector.inspect(sliced).isDNS)
+  var fragmented = packet.data
+  fragmented[7] = 1
+  #expect(try !PacketInspector.inspect(IPPacket(data: fragmented, family: .ipv4)).isDNS)
+}
+
 @Test func malformedPacketsAndFamilyMismatchesFailClosed() {
   #expect(throws: PacketProcessingError.malformedPacket) {
     try PacketInspector.inspect(IPPacket(data: Data([0x45]), family: .ipv4))

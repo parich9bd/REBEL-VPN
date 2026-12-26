@@ -1,5 +1,10 @@
 # REBEL progress
 
+## Phase 16C — independent packet safety
+
+- Normalised sliced Foundation `Data` before indexed packet parsing and avoided identifying non-initial IPv4 fragment payload as UDP ports. Synthetic regression fixtures cover both cases; this is not packet transport or engine compatibility evidence.
+- Paid Apple membership remains unapproved. The existing Keychain-backed application proxy and authorised-profile stdin workflow remain available. Remote HTTPS and exit diagnostics still require an authorised profile; packetFlow/Xray compatibility and menu-bar lifecycle remain unverified.
+
 ## Phase 16A — Menu bar identity and Xcode readiness
 
 - Replaced the menu-bar mark with a monochrome template shield/R and runtime-derived status indicators. The native app builds and three macOS core tests pass; live menu interaction and active-connection lifecycle remain unverified.
