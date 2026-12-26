@@ -1,5 +1,7 @@
 # Security
 
+- Tunnelblick handoff opens an independently managed application or its official download page; REBEL neither accesses its credentials nor verifies its connection status. Installation and network changes require explicit owner approval.
+
 ## Threat model
 
 Protect device private keys, VPN configurations, management sessions, and server access from network observers, unauthorised users, compromised browsers, and accidental repository exposure. REBEL does not log browsing activity.

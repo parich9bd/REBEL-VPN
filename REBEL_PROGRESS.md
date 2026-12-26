@@ -1,5 +1,7 @@
 # REBEL progress
 
+- Added a bilingual Tunnelblick external handoff and provider availability in Settings. Tunnelblick was not installed on this host; no installation or network changes were made. Its status is not inferred. Native OpenVPN remains disabled.
+
 ## OpenVPN foundation
 
 - Implemented independent username/password handling: credentials have their own Keychain namespace, are rejected if they cannot be represented safely in OpenVPN's two-line auth-file format, and are never passed through process arguments. A mode-0600 file is materialised only in an owned private runtime directory and removed on cleanup; profile deletion removes its associated credential item. Swift synthetic fixtures cover the Keychain contract, argv exclusion, permissions and deletion.
