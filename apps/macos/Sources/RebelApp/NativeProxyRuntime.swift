@@ -9,6 +9,8 @@ import RebelCore
   @Published private(set) var listener: String?
   @Published private(set) var error: String?
   private var process: Process?
+  private var openVPNProcess: OwnedProcessSession?
+  private var openVPNCredentialFile: OpenVPNCredentialFile?
   private var startedAt: Date?
   private var temporaryDirectory: URL?
   var duration: String { guard let startedAt else { return "—" }; return DateComponentsFormatter.localizedString(from: DateComponents(second: Int(Date().timeIntervalSince(startedAt))), unitsStyle: .abbreviated) ?? "—" }
@@ -34,6 +36,13 @@ import RebelCore
     } catch { fail("Runtime could not start.") }
   }
   func stop() {
+    if let openVPNProcess {
+      // The session owns this exact child and performs credential/directory
+      // cleanup from its one terminal path. OpenVPN dispatch is still disabled.
+      openVPNProcess.cancel()
+      state = .idle; listener = nil; startedAt = nil
+      return
+    }
     guard let process else { cleanTemporaryDirectory(); state = .idle; listener = nil; return }
     // Only the child we created is signalled. Give OpenVPN time to remove its utun state,
     // then force-stop only that still-owned PID rather than using a name-based kill.
@@ -48,6 +57,7 @@ import RebelCore
     guard state == .idle || state == .failed else { return }
     do {
       guard let data = try secrets.load(account: profile.id.uuidString), let configuration = String(data: data, encoding: .utf8) else { fail("OpenVPN profile is unavailable in Keychain."); return }
+      let summary = try OpenVPNProfileInspector.inspect(configuration)
       guard let executable = OpenVPNRuntimePaths.executable else { fail("OpenVPN Community Edition is not installed from Homebrew."); return }
       let output = try runVersionProbe(executable)
       guard OpenVPNLaunchPlan.supports(versionOutput: output) else { fail("Unsupported OpenVPN runtime version."); return }
@@ -56,16 +66,20 @@ import RebelCore
       let config = directory.appending(path: "profile.ovpn")
       try Data(configuration.utf8).write(to: config, options: .atomic)
       try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: config.path)
-      let plan = try OpenVPNLaunchPlan(executablePath: executable.path, configurationPath: config.path, profile: configuration)
-      temporaryDirectory = directory; state = .starting; error = nil
-      let child = Process(); child.executableURL = executable; child.arguments = plan.arguments
-      let outputPipe = Pipe(); let errorPipe = Pipe(); child.standardOutput = outputPipe; child.standardError = errorPipe
+      let credentialFile: OpenVPNCredentialFile?
+      if summary.needsCredentials {
+        guard let credentials = try OpenVPNCredentialStore(secrets: secrets).load(for: profile.id) else { throw ProfileError.unsupported }
+        credentialFile = try OpenVPNCredentialFile(credentials: credentials, directory: directory)
+      } else { credentialFile = nil }
+      let plan = try OpenVPNLaunchPlan(executablePath: executable.path, configurationPath: config.path, profile: configuration, credentialFilePath: credentialFile?.url.path)
+      temporaryDirectory = directory; openVPNCredentialFile = credentialFile; state = .starting; error = nil
+      let outputPipe = Pipe(); let errorPipe = Pipe()
       outputPipe.fileHandleForReading.readabilityHandler = { [weak self] handle in let text = String(data: handle.availableData, encoding: .utf8) ?? ""; DispatchQueue.main.async { self?.consumeOpenVPN(text) } }
       errorPipe.fileHandleForReading.readabilityHandler = { [weak self] handle in let text = String(data: handle.availableData, encoding: .utf8) ?? ""; DispatchQueue.main.async { self?.consumeOpenVPN(text) } }
-      child.terminationHandler = { [weak self] _ in DispatchQueue.main.async { guard let self else { return }; self.closePipes(outputPipe, errorPipe); self.cleanTemporaryDirectory(); if self.state != .idle { self.fail("OpenVPN stopped before a verified tunnel lifecycle completed.") } } }
-      try child.run(); process = child
-    } catch ProfileError.unsupported { cleanTemporaryDirectory(); fail("This OpenVPN profile needs username/password entry, which REBEL does not yet support securely.") }
-      catch { cleanTemporaryDirectory(); fail("OpenVPN runtime could not start.") }
+      let session = OwnedProcessSession(cleanup: { [weak self] in DispatchQueue.main.async { guard let self else { return }; self.closePipes(outputPipe, errorPipe); self.openVPNCredentialFile?.remove(); self.openVPNCredentialFile = nil; self.cleanTemporaryDirectory() } }, completion: { [weak self] _ in DispatchQueue.main.async { guard let self else { return }; self.openVPNProcess = nil; if self.state != .idle { self.fail("OpenVPN stopped before a verified tunnel lifecycle completed.") } } })
+      openVPNProcess = session
+      try session.launch(executable: executable, arguments: plan.arguments, standardOutput: outputPipe, standardError: errorPipe)
+    } catch { openVPNCredentialFile?.remove(); openVPNCredentialFile = nil; cleanTemporaryDirectory(); openVPNProcess = nil; fail("OpenVPN runtime could not start.") }
   }
   private func runVersionProbe(_ executable: URL) throws -> String {
     let probe = Process(); let output = Pipe(); probe.executableURL = executable; probe.arguments = ["--version"]; probe.standardOutput = output; probe.standardError = output

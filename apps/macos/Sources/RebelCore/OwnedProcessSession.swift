@@ -5,8 +5,8 @@ import Darwin
 /// searches by executable name or PID supplied by a caller, so cancellation
 /// cannot target another process. This is deliberately generic and is tested
 /// with `/bin/sh`; it does not grant network privileges.
-final class OwnedProcessSession: @unchecked Sendable {
-  enum Result: Equatable { case exited(Int32), cancelled, launchFailed }
+public final class OwnedProcessSession: @unchecked Sendable {
+  public enum Result: Equatable { case exited(Int32), cancelled, launchFailed }
 
   private let lock = NSLock()
   private let cleanup: () -> Void
@@ -14,17 +14,17 @@ final class OwnedProcessSession: @unchecked Sendable {
   private var child: Process?
   private var finished = false
 
-  init(cleanup: @escaping () -> Void, completion: @escaping (Result) -> Void) {
+  public init(cleanup: @escaping () -> Void, completion: @escaping (Result) -> Void) {
     self.cleanup = cleanup
     self.completion = completion
   }
 
-  var isRunning: Bool {
+  public var isRunning: Bool {
     lock.lock(); defer { lock.unlock() }
     return child?.isRunning == true
   }
 
-  func launch(executable: URL, arguments: [String], standardOutput: Any? = nil, standardError: Any? = nil) throws {
+  public func launch(executable: URL, arguments: [String], standardOutput: Any? = nil, standardError: Any? = nil) throws {
     guard executable.path.hasPrefix("/") else { throw ProfileError.invalid }
     let process = Process()
     process.executableURL = executable
@@ -49,7 +49,7 @@ final class OwnedProcessSession: @unchecked Sendable {
   /// Sends signals only to the Process object retained at launch. Completion
   /// and cleanup run once, whether SIGTERM succeeds, the child exits itself,
   /// or bounded SIGKILL is required.
-  func cancel(after gracePeriod: TimeInterval = 5) {
+  public func cancel(after gracePeriod: TimeInterval = 5) {
     lock.lock()
     guard let process = child, !finished else { lock.unlock(); return }
     lock.unlock()
