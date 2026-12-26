@@ -68,13 +68,16 @@ public enum OpenVPNProfileInspector {
 public struct OpenVPNLaunchPlan: Equatable, Sendable {
   public let arguments: [String]
 
-  public init(executablePath: String, configurationPath: String, profile: String) throws {
+  public init(executablePath: String, configurationPath: String, profile: String, credentialFilePath: String? = nil) throws {
     guard executablePath.hasPrefix("/"), configurationPath.hasPrefix("/") else { throw ProfileError.invalid }
     let summary = try OpenVPNProfileInspector.inspect(profile)
-    // REBEL has no credential-entry contract yet. Starting an interactive prompt from a
-    // background process would both hang and risk writing credentials outside Keychain.
-    guard !summary.needsCredentials else { throw ProfileError.unsupported }
-    arguments = ["--config", configurationPath, "--auth-nocache", "--script-security", "0"]
+    if summary.needsCredentials {
+      guard let credentialFilePath, credentialFilePath.hasPrefix("/") else { throw ProfileError.unsupported }
+      arguments = ["--config", configurationPath, "--auth-user-pass", credentialFilePath, "--auth-nocache", "--script-security", "0"]
+    } else {
+      guard credentialFilePath == nil else { throw ProfileError.invalid }
+      arguments = ["--config", configurationPath, "--auth-nocache", "--script-security", "0"]
+    }
   }
 
   /// Parses the first line emitted by `openvpn --version`; OpenVPN 2.6+ is required.
@@ -83,5 +86,62 @@ public struct OpenVPNLaunchPlan: Equatable, Sendable {
     let parts = versionOutput[match].split(whereSeparator: { $0 == " " || $0 == "." })
     guard parts.count == 4, let major = Int(parts[1]), let minor = Int(parts[2]) else { return false }
     return major == 2 && minor >= 6
+  }
+}
+
+/// Username/password material for an OpenVPN profile. It is serialised only into
+/// a Keychain item and, immediately before process launch, into a private file
+/// that OpenVPN consumes. OpenVPN's file format cannot encode line breaks.
+public struct OpenVPNCredentials: Codable, Equatable, Sendable {
+  public let username: String
+  public let password: String
+
+  public init(username: String, password: String) throws {
+    guard !username.isEmpty, !password.isEmpty,
+          username.utf8.count <= 1_024, password.utf8.count <= 4_096,
+          !username.unicodeScalars.contains(where: { $0.value == 0 || $0.value == 10 || $0.value == 13 }),
+          !password.unicodeScalars.contains(where: { $0.value == 0 || $0.value == 10 || $0.value == 13 }) else { throw ProfileError.invalid }
+    self.username = username
+    self.password = password
+  }
+}
+
+/// A separate Keychain namespace avoids treating authentication data as profile
+/// text and lets profile deletion revoke both secrets.
+public final class OpenVPNCredentialStore: @unchecked Sendable {
+  private let secrets: SecretStore
+  public init(secrets: SecretStore) { self.secrets = secrets }
+  private func account(_ profileID: UUID) -> String { "openvpn.credentials.\(profileID.uuidString)" }
+
+  public func save(_ credentials: OpenVPNCredentials, for profileID: UUID) throws {
+    try secrets.save(JSONEncoder().encode(credentials), account: account(profileID))
+  }
+  public func load(for profileID: UUID) throws -> OpenVPNCredentials? {
+    guard let data = try secrets.load(account: account(profileID)) else { return nil }
+    do { return try JSONDecoder().decode(OpenVPNCredentials.self, from: data) }
+    catch { throw ProfileError.persistence }
+  }
+  public func remove(for profileID: UUID) throws { try secrets.remove(account: account(profileID)) }
+}
+
+/// Owns the short-lived credential file. Deletion is the supported cleanup
+/// operation on APFS; overwrite-before-unlink is not a reliable guarantee.
+public final class OpenVPNCredentialFile {
+  public let url: URL
+  private var removed = false
+
+  public init(credentials: OpenVPNCredentials, directory: URL, fileManager: FileManager = .default) throws {
+    guard directory.path.hasPrefix("/"), fileManager.fileExists(atPath: directory.path) else { throw ProfileError.invalid }
+    url = directory.appending(path: "credentials.txt")
+    let data = Data("\(credentials.username)\n\(credentials.password)\n".utf8)
+    try data.write(to: url, options: [.atomic])
+    try fileManager.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+  }
+
+  deinit { remove() }
+  public func remove(fileManager: FileManager = .default) {
+    guard !removed else { return }
+    removed = true
+    try? fileManager.removeItem(at: url)
   }
 }
