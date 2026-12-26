@@ -1,5 +1,7 @@
 # REBEL roadmap
 
+Phase 15E menu bar controls are implemented for development; active-session lifecycle and visual icon verification remain in progress.
+
 | Phase | Status | Acceptance criteria |
 | --- | --- | --- |
 | 00 — Repository and environment | IMPLEMENTED | Repository, safeguards, docs, and local tests exist. |

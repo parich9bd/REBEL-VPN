@@ -6,12 +6,56 @@ private enum RebelTheme { static let background=Color(red:0.031,green:0.031,blue
 private enum DevelopmentRuntimePaths { private static func root() -> URL? { for start in [Bundle.main.bundleURL,URL(fileURLWithPath:FileManager.default.currentDirectoryPath,isDirectory:true)] { var p=start; while p.path != "/" { if FileManager.default.fileExists(atPath:p.appending(path:"scripts/rebel-proxy.js").path) { return p }; p.deleteLastPathComponent() } }; return nil }; static var node:String { ["/opt/homebrew/bin/node","/usr/local/bin/node"].first(where:FileManager.default.isExecutableFile(atPath:)) ?? "" }; static var cli:String { root()?.appending(path:"scripts/rebel-proxy.js").path ?? "" }; static var xray:String { root()?.appending(path:".local/engines/xray/v26.11.9/xray").path ?? "" } }
 private enum Tab:String,CaseIterable,Identifiable { case connection,profiles,`import`,diagnostics,settings; var id:String { rawValue }; var icon:String { switch self { case .connection:"bolt.shield.fill";case .profiles:"rectangle.stack.fill";case .import:"arrow.down.doc.fill";case .diagnostics:"waveform.path.ecg";case .settings:"gearshape.fill" } } }
 
-@main struct RebelApp:App { var body:some Scene { WindowGroup { ContentView() }.defaultSize(width:1120,height:740).windowResizability(.contentMinSize) } }
+@MainActor private final class AppSession: ObservableObject {
+ @Published var profiles: [ProfileMetadata] = []
+ @Published var selected: UUID?
+ let runtime = NativeProxyRuntime()
+ let secrets = KeychainSecretStore()
+ let metadata = PreferencesMetadataStore()
+ init() { profiles = (try? ProfileRepository(secrets: secrets, metadata: metadata).profiles()) ?? []; selected = profiles.first?.id }
+ func toggle() {
+  if runtime.state == .starting || runtime.state == .listener { runtime.stop(); return }
+  guard let profile = profiles.first(where: { $0.id == selected }) else { return }
+  let d = UserDefaults.standard
+  let ca = d.string(forKey: "rebel.ca") ?? ""
+  runtime.start(profile: profile, secrets: secrets, node: URL(fileURLWithPath: d.string(forKey: "rebel.node") ?? DevelopmentRuntimePaths.node), cli: URL(fileURLWithPath: d.string(forKey: "rebel.cli") ?? DevelopmentRuntimePaths.cli), xray: URL(fileURLWithPath: d.string(forKey: "rebel.xray") ?? DevelopmentRuntimePaths.xray), certificateAuthority: ca.isEmpty ? nil : URL(fileURLWithPath: ca), port: d.object(forKey: "rebel.port") == nil ? 1080 : d.integer(forKey: "rebel.port"))
+ }
+}
+@main struct RebelApp:App {
+ @StateObject private var session = AppSession()
+ var body:some Scene {
+  WindowGroup(id: "main") { ContentView(session: session).onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in session.runtime.stop() } }.defaultSize(width:1120,height:740).windowResizability(.contentMinSize)
+  MenuBarExtra { QuickMenu(session: session, runtime: session.runtime) } label: { Image(nsImage: menuIcon) }
+ }
+ private var menuIcon: NSImage { let image = NSImage(size: NSSize(width: 20, height: 20), flipped: false) { _ in NSColor.black.setFill(); let path = NSBezierPath(); path.move(to: NSPoint(x:4,y:3)); path.line(to:NSPoint(x:4,y:17)); path.line(to:NSPoint(x:12,y:17)); path.line(to:NSPoint(x:16,y:14)); path.line(to:NSPoint(x:16,y:11)); path.line(to:NSPoint(x:13,y:9)); path.line(to:NSPoint(x:17,y:3)); path.line(to:NSPoint(x:13,y:3)); path.line(to:NSPoint(x:10,y:8)); path.line(to:NSPoint(x:8,y:8)); path.line(to:NSPoint(x:8,y:3)); path.close(); path.fill(); NSColor.clear.setFill(); NSRect(x:8,y:11,width:4,height:3).fill(using: .copy); return true }; image.isTemplate = true; return image }
+}
+private struct QuickMenu: View {
+ @ObservedObject var session: AppSession
+ @ObservedObject var runtime: NativeProxyRuntime
+ @AppStorage("rebel.language") private var persian = false
+ @Environment(\.openWindow) private var openWindow
+ var body: some View {
+  Text(persian ? "پروکسی برنامه · VPN سیستمی غیرفعال" : "Application proxy · System VPN unavailable")
+  Text(status)
+  if let error = runtime.error { Text(error) }
+  Divider()
+  Menu(persian ? "پروفایل" : "Profile") {
+   if session.profiles.isEmpty { Text(persian ? "پروفایلی وجود ندارد" : "No profiles") }
+   ForEach(session.profiles) { profile in Button { session.selected = profile.id } label: { if session.selected == profile.id { Label(profile.name, systemImage: "checkmark") } else { Text(profile.name) } } }
+  }
+  Button(runtime.state == .listener || runtime.state == .starting ? (persian ? "قطع اتصال" : "Disconnect") : (persian ? "اتصال" : "Connect")) { session.toggle() }.disabled(session.selected == nil && runtime.state != .listener && runtime.state != .starting)
+  Divider()
+  Button(persian ? "باز کردن REBEL" : "Open REBEL") { openWindow(id: "main"); NSApp.activate(ignoringOtherApps: true) }
+  Button(persian ? "خروج" : "Quit REBEL") { runtime.stop(); NSApp.terminate(nil) }
+ }
+ private var status: String { switch runtime.state { case .idle: persian ? "قطع" : "Disconnected"; case .starting: persian ? "در حال راه‌اندازی" : "Starting"; case .listener: persian ? "پروکسی محلی آماده است؛ ترافیک تأیید نشده" : "Local proxy ready; traffic unverified"; case .failed: persian ? "خطای پروکسی" : "Proxy failed" } }
+}
 private struct ContentView:View {
- @State private var tab:Tab = .connection; @StateObject private var runtime=NativeProxyRuntime(); @State private var profiles:[ProfileMetadata]=[]; @State private var selected:UUID?; @AppStorage("rebel.language") private var persian=false
- private let secrets=KeychainSecretStore(); private let metadata=PreferencesMetadataStore(); private var profile:ProfileMetadata? { profiles.first(where:{$0.id==selected}) }
- var body:some View { NavigationSplitView { VStack(spacing:0) { VStack(alignment:.leading,spacing:4) { Text("REBEL").font(.system(size:28,weight:.black,design:.rounded)); Text("VPN · APP PROXY").font(.caption2.weight(.bold)).tracking(1.5).foregroundStyle(RebelTheme.accent) }.frame(maxWidth:.infinity,alignment:.leading).padding(22); List(Tab.allCases,selection:$tab) { Label(title($0),systemImage:$0.icon).tag($0) }.listStyle(.sidebar); Spacer(); StatusBadge(runtime:runtime).frame(maxWidth:.infinity,alignment:.leading).padding(18) }.background(RebelTheme.surface) } detail: { Group { switch tab { case .connection: ConnectionScreen(runtime:runtime,profile:profile,secrets:secrets,choose:{ tab = .profiles },importProfile:{ tab = .import }); case .profiles: ProfilesScreen(profiles:$profiles,selected:$selected,metadata:metadata,secrets:secrets,importProfile:{ tab = .import }); case .import: ImportScreen(profiles:$profiles,selected:$selected,metadata:metadata,secrets:secrets,done:{ tab = .connection }); case .diagnostics: DiagnosticsScreen(runtime:runtime,profile:profile); case .settings: SettingsScreen(persian:$persian) } }.environment(\.layoutDirection,persian ? .rightToLeft:.leftToRight).frame(maxWidth:.infinity,maxHeight:.infinity).background(RebelTheme.background) }.preferredColorScheme(.dark).task { reload() }.onReceive(NotificationCenter.default.publisher(for:NSApplication.willTerminateNotification)) { _ in runtime.stop() } }
- private func reload() { profiles=(try? ProfileRepository(secrets:secrets,metadata:metadata).profiles()) ?? []; if selected == nil || !profiles.contains(where:{$0.id==selected}) { selected=profiles.first?.id } }; private func title(_ item:Tab)->String { persian ? ["اتصال","پروفایل‌ها","ورود","عیب‌یابی","تنظیمات"][Tab.allCases.firstIndex(of:item)!] : item.rawValue.capitalized }
+ @ObservedObject var session: AppSession
+ @State private var tab:Tab = .connection; @AppStorage("rebel.language") private var persian=false
+ private var runtime: NativeProxyRuntime { session.runtime }; private var profiles: [ProfileMetadata] { session.profiles }; private var selected: UUID? { session.selected }; private var secrets: KeychainSecretStore { session.secrets }; private var metadata: PreferencesMetadataStore { session.metadata }; private var profile:ProfileMetadata? { profiles.first(where:{$0.id==selected}) }
+ var body:some View { NavigationSplitView { VStack(spacing:0) { VStack(alignment:.leading,spacing:4) { Text("REBEL").font(.system(size:28,weight:.black,design:.rounded)); Text("VPN · APP PROXY").font(.caption2.weight(.bold)).tracking(1.5).foregroundStyle(RebelTheme.accent) }.frame(maxWidth:.infinity,alignment:.leading).padding(22); List(Tab.allCases,selection:$tab) { Label(title($0),systemImage:$0.icon).tag($0) }.listStyle(.sidebar); Spacer(); StatusBadge(runtime:runtime).frame(maxWidth:.infinity,alignment:.leading).padding(18) }.background(RebelTheme.surface) } detail: { Group { switch tab { case .connection: ConnectionScreen(runtime:runtime,profile:profile,secrets:secrets,choose:{ tab = .profiles },importProfile:{ tab = .import }); case .profiles: ProfilesScreen(profiles:$session.profiles,selected:$session.selected,metadata:metadata,secrets:secrets,importProfile:{ tab = .import }); case .import: ImportScreen(profiles:$session.profiles,selected:$session.selected,metadata:metadata,secrets:secrets,done:{ tab = .connection }); case .diagnostics: DiagnosticsScreen(runtime:runtime,profile:profile); case .settings: SettingsScreen(persian:$persian) } }.environment(\.layoutDirection,persian ? .rightToLeft:.leftToRight).frame(maxWidth:.infinity,maxHeight:.infinity).background(RebelTheme.background) }.preferredColorScheme(.dark).task { reload() }.onReceive(NotificationCenter.default.publisher(for:NSApplication.willTerminateNotification)) { _ in runtime.stop() } }
+ private func reload() { session.profiles=(try? ProfileRepository(secrets:secrets,metadata:metadata).profiles()) ?? []; if selected == nil || !profiles.contains(where:{$0.id==selected}) { session.selected=profiles.first?.id } }; private func title(_ item:Tab)->String { persian ? ["اتصال","پروفایل‌ها","ورود","عیب‌یابی","تنظیمات"][Tab.allCases.firstIndex(of:item)!] : item.rawValue.capitalized }
 }
 private struct StatusBadge:View { @ObservedObject var runtime:NativeProxyRuntime; var body:some View { Label(runtime.state.rawValue.replacingOccurrences(of:"_",with:" "),systemImage:icon).font(.caption.weight(.bold)).foregroundStyle(color).padding(.horizontal,10).padding(.vertical,7).background(color.opacity(0.13),in:Capsule()) }; private var icon:String { switch runtime.state { case .idle:"circle";case .starting:"arrow.triangle.2.circlepath";case .listener:"checkmark.shield.fill";case .failed:"exclamationmark.triangle.fill" } }; private var color:Color { switch runtime.state { case .idle:RebelTheme.secondary;case .starting:.orange;case .listener:.green;case .failed:RebelTheme.accent } } }
 

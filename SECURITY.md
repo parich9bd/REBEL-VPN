@@ -35,6 +35,8 @@ The generated initial client profile is IPv4-only (`0.0.0.0/0`). This avoids pre
 
 ## Database and authentication limits
 
+The macOS menu bar uses the same local proxy runtime and Keychain-backed profile selection as the main window. An active listener is not evidence of a system VPN or verified traffic.
+
 SQLite migrations are versioned and never reset an existing database. Node's bundled SQLite module is currently labelled experimental by Node 24; it is used to avoid an unreviewed native dependency for this single-owner MVP. Treat a Node SQLite stability change as a release blocker and reassess before production deployment.
 
 The interactive owner-password utility accepts the new password only through a TTY, requires at least 15 characters, uses the existing scrypt password hashing parameters, updates only the single owner record, and expires that owner's sessions in place. It can bootstrap an owner only when the users table is empty; it refuses ambiguous or inconsistent owner states.

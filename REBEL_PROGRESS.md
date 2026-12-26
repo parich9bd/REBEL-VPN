@@ -1,5 +1,10 @@
 # REBEL progress
 
+## Phase 15E — Menu bar quick controls
+
+- Added a SwiftUI MenuBarExtra with shared application-level proxy state, profile selection, connect/disconnect and window/quit actions. English and Persian menu labels are available.
+- The native executable and macOS package tests build successfully. Active-connection window-close and quit behaviour, menu interaction and icon rendering in Dock/Finder/App Switcher require further direct verification before release.
+
 ## 2026-12-23 — Phase 15C premium native client experience
 
 **Status:** VERIFIED DEVELOPMENT UI / CONTROLLED RUNTIME EVIDENCE PRESERVED
