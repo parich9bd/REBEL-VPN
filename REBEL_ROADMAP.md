@@ -35,3 +35,5 @@ Phase 15E menu bar controls are implemented for v0.1.0; connection controls and 
 | 15 — Native macOS application | IMPLEMENTED (controlled development evidence) | A premium native SwiftUI client now provides lifecycle-driven connection, profile, import, diagnostics and settings experiences with English/Persian RTL support. The ad-hoc-signed development app launches, cleans up on disconnect/app termination, and passed controlled loopback adapter traffic; distribution signing and remote connectivity require separate evidence. |
 | 09–10 — Hardening, production | NOT STARTED | Add only after runtime and threat-model verification. |
 
+OpenVPN Connect service selection and local aliases are available in the macOS development app. Import hand-off remains user-confirmed; Connect owns its profiles and credentials. End-to-end traffic and DNS verification remain separate work.
+

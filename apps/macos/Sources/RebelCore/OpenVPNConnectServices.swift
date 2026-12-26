@@ -6,7 +6,7 @@ public struct OpenVPNConnectService: Identifiable, Equatable {
     public let status: String
 
     public static func parse(_ output: String) -> [Self] {
-        let pattern = #"^\s*\*\s+\(([^)]+)\)\s+([0-9A-Fa-f-]{36})\s+VPN\s+\(org\.openvpn\.client\.app\)\s+\"(.*)\"\s+\[VPN:org\.openvpn\.client\.app\]\s*$"#
+        let pattern = #"^\s*\*\s+\(([^)]+)\)\s+([0-9A-Fa-f-]{36})\s+VPN\s+\(org\.openvpn\.client\.app\)\s+\"(.*?)\"?\s+\[VPN:org\.openvpn\.client\.app\]\s*$"#
         guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
         return output.components(separatedBy: .newlines).compactMap { line in
             let range = NSRange(line.startIndex..., in: line)

@@ -341,6 +341,7 @@ Complete Phase 02 peer lifecycle, diagnostics, and a Docker-isolated genuine tun
 ### Current evidence state
 
 - Local encrypted tunnel: BLOCKED.
+- macOS OpenVPN Connect management: registered macOS services are selectable from Profiles, Connection, Settings and the menu bar; profile names and favourites are local to REBEL. Service status does not establish traffic or DNS evidence. Desktop profiles 91–96 and 98 are registered in OpenVPN Connect; REBEL does not require a second copy for these services.
 - Remote encrypted tunnel: BLOCKED.
 - SSH management to an authorised host: BLOCKED.
 - Public exit IP, DNS routing, IPv6 safety, kill switch, restricted-network success, and Apple device connection: BLOCKED.

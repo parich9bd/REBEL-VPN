@@ -56,5 +56,7 @@ The restricted agent is designed for an explicitly authorised server only. It is
 
 ## Reporting
 
+OpenVPN Connect remains the owner of its registered profiles and credentials. REBEL stores service selection, local display aliases and favourites as non-secret preferences; removing a Connect profile is performed in Connect. macOS service status alone is not evidence of protected traffic or DNS.
+
 Do not post credentials or proof-of-concept details publicly. Report vulnerabilities privately to the project owner with reproduction steps and impact.
 

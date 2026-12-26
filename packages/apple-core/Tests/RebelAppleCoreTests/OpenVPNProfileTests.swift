@@ -76,6 +76,16 @@ synthetic-only
   #expect(try store.load(for: profile.metadata.id) == nil)
 }
 
+@Test func openVPNDuplicatesUseCompleteConfiguration() throws {
+  let repository = ProfileRepository(secrets: MemorySecrets(), metadata: InMemoryProfileStore())
+  let first = try OpenVPNProfileInspector.importProfile(syntheticProfile, name: "First")
+  let different = try OpenVPNProfileInspector.importProfile(syntheticProfile + "\n# different configuration", name: "Second")
+  try repository.importProfile(first)
+  try repository.importProfile(different)
+  #expect(try repository.profiles().count == 2)
+  #expect(throws: ProfileError.duplicate) { try repository.importProfile(first) }
+}
+
 private final class MemorySecrets: SecretStore, @unchecked Sendable {
   private var values: [String: Data] = [:]
   func save(_ value: Data, account: String) throws { values[account] = value }

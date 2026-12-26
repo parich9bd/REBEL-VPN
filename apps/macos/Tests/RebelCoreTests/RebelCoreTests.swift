@@ -10,13 +10,15 @@ import Darwin
 @Test func openVPNServiceParserFiltersOtherProvidersAndInvalidIdentifiers() {
   let output = """
   * (Connected) 1091F34E-9E0C-4BD5-A0E1-21E4596965B7 VPN (org.openvpn.client.app) "Profile 95" [VPN:org.openvpn.client.app]
+  * (Disconnected) 5AC35974-6F71-4CF2-B1AA-4C53860549BE VPN (org.openvpn.client.app) "Truncated profile [VPN:org.openvpn.client.app]
   * (Connected) 61686E0D-C9EB-488A-8554-FE73808BE86D VPN (com.wireguard.macos) "Other" [VPN:com.wireguard.macos]
   * (Connected) ------------------------------------ VPN (org.openvpn.client.app) "Invalid" [VPN:org.openvpn.client.app]
   """
   let services = OpenVPNConnectService.parse(output)
-  #expect(services.count == 1)
+  #expect(services.count == 2)
   #expect(services.first?.name == "Profile 95")
   #expect(services.first?.status == "Connected")
+  #expect(services.last?.name == "Truncated profile")
 }
 
 @Test func ownedProcessCancellationCleansItsPrivateFixture() throws {

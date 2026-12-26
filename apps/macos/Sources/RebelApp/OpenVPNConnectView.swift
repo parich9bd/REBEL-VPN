@@ -5,17 +5,25 @@ import RebelCore
 
 @MainActor final class OpenVPNConnectController: ObservableObject {
     @Published private(set) var services: [OpenVPNConnectService] = []
-    @Published var selected = ""
+    @Published var selected = UserDefaults.standard.string(forKey: "rebel.openvpn.selected") ?? "" {
+        didSet { UserDefaults.standard.set(selected, forKey: "rebel.openvpn.selected") }
+    }
     @Published private(set) var error: String?
+    @Published private var aliases = UserDefaults.standard.dictionary(forKey: "rebel.openvpn.aliases") as? [String: String] ?? [:]
+    @Published private var favourites = Set(UserDefaults.standard.stringArray(forKey: "rebel.openvpn.favourites") ?? [])
+    func name(for service: OpenVPNConnectService) -> String { aliases[service.id].flatMap { $0.isEmpty ? nil : $0 } ?? service.name }
+    func rename(_ service: OpenVPNConnectService, to name: String) { aliases[service.id] = String(name.prefix(120)); UserDefaults.standard.set(aliases, forKey: "rebel.openvpn.aliases") }
+    func isFavourite(_ service: OpenVPNConnectService) -> Bool { favourites.contains(service.id) }
+    func toggleFavourite(_ service: OpenVPNConnectService) { if !favourites.insert(service.id).inserted { favourites.remove(service.id) }; UserDefaults.standard.set(Array(favourites), forKey: "rebel.openvpn.favourites") }
     var service: OpenVPNConnectService? { services.first { $0.id == selected } }
     var activeService: OpenVPNConnectService? { services.first { $0.status == "Connected" } }
     var isConnected: Bool { activeService != nil }
-    var statusText: String { activeService?.status ?? service?.status ?? "Disconnected" }
+    var statusText: String { error != nil ? "Unknown" : (activeService?.status ?? service?.status ?? "Unknown") }
 
     func refresh() {
         guard let (code, output) = run(["list"]), code == 0 else { services = []; error = "Unable to read macOS VPN status."; return }
         services = OpenVPNConnectService.parse(output)
-        if !services.contains(where: { $0.id == selected }) { selected = activeService?.id ?? services.first?.id ?? "" }
+        if !services.contains(where: { $0.id == selected }), !services.isEmpty { selected = activeService?.id ?? services.first?.id ?? "" }
         error = nil
     }
     func toggle() { isConnected ? disconnect() : connect() }
@@ -43,7 +51,7 @@ struct OpenVPNConnectView: View {
         VStack(alignment: .leading, spacing: 10) {
             Picker("OpenVPN Connect profile", selection: $controller.selected) {
                 Text("Select a profile").tag("")
-                ForEach(controller.services) { Text($0.name).tag($0.id) }
+                ForEach(controller.services) { Text(controller.name(for: $0)).tag($0.id) }
             }
             HStack {
                 Button("Connect", action: controller.connect).disabled(controller.service == nil || controller.service?.status != "Disconnected")
@@ -59,5 +67,23 @@ struct OpenVPNConnectView: View {
             Text("Status is reported by macOS; traffic and DNS are not independently verified here.").font(.caption).foregroundStyle(.secondary)
             if let error = controller.error { Text(error).foregroundStyle(.red) }
         }.onAppear(perform: controller.refresh).onReceive(timer) { _ in controller.refresh() }
+    }
+}
+
+struct OpenVPNProfilesList: View {
+    @ObservedObject var controller: OpenVPNConnectController
+    var body: some View {
+        VStack(alignment: .leading) {
+            Text("OpenVPN Connect profiles").font(.headline)
+            ForEach(controller.services) { service in
+                HStack {
+                    Button { controller.selected = service.id } label: { Image(systemName: controller.selected == service.id ? "checkmark.circle.fill" : "circle") }.buttonStyle(.plain)
+                    TextField("Profile name", text: Binding(get: { controller.name(for: service) }, set: { controller.rename(service, to: $0) }))
+                    Text(service.status).font(.caption).foregroundStyle(.secondary)
+                    Button { controller.toggleFavourite(service) } label: { Image(systemName: controller.isFavourite(service) ? "star.fill" : "star") }.buttonStyle(.plain)
+                }
+            }
+            Text("Names and favourites are local to REBEL. Manage or remove Connect profiles in OpenVPN Connect.").font(.caption).foregroundStyle(.secondary)
+        }
     }
 }

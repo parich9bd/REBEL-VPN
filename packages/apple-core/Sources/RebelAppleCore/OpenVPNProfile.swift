@@ -19,8 +19,8 @@ public enum OpenVPNProfileInspector {
   public static func inspect(_ input: String) throws -> Summary {
     guard input.utf8.count <= 262_144, !input.contains("\0") else { throw ProfileError.invalid }
     let allowedBlocks = Set(["ca", "cert", "key", "tls-auth", "tls-crypt", "tls-crypt-v2"])
-    let flagOptions = Set(["client", "nobind", "persist-key", "persist-tun", "auth-nocache", "float"])
-    let oneValue = Set(["dev", "proto", "cipher", "auth", "data-ciphers", "data-ciphers-fallback", "remote-cert-tls", "key-direction", "verb", "connect-retry", "connect-timeout", "resolv-retry"])
+    let flagOptions = Set(["client", "nobind", "persist-key", "persist-tun", "auth-nocache", "float", "remote-random", "mute-replay-warnings", "push-peer-info"])
+    let oneValue = Set(["dev", "proto", "cipher", "auth", "data-ciphers", "data-ciphers-fallback", "remote-cert-tls", "key-direction", "verb", "connect-retry", "connect-timeout", "resolv-retry", "reneg-sec", "connect-retry-max", "inactive", "ping", "ping-restart", "explicit-exit-notify", "mssfix", "tun-mtu", "sndbuf", "rcvbuf"])
     var block: String?
     var seenBlocks = Set<String>()
     var remote: (String, Int)?
@@ -46,6 +46,7 @@ public enum OpenVPNProfileInspector {
       let parts = line.split(whereSeparator: { $0 == " " || $0 == "\t" }).map(String.init)
       guard let option = parts.first, !option.hasPrefix("--") else { throw ProfileError.invalid }
       if flagOptions.contains(option) { guard parts.count == 1 else { throw ProfileError.invalid }; continue }
+      if option == "setenv" { guard parts.count == 3, ["SAFE_RESTART", "MTU_ADAPTIVE"].contains(parts[1]), Int(parts[2]) != nil else { throw ProfileError.unsupported }; continue }
       if option == "auth-user-pass" { guard parts.count == 1, !credentials else { throw ProfileError.unsupported }; credentials = true; continue }
       if option == "remote" {
         guard remote == nil, (2...3).contains(parts.count), parts[1].utf8.count <= 253,
