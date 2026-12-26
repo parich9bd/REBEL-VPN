@@ -1,5 +1,11 @@
 # REBEL progress
 
+## Phase 16 — Packet tunnel assessment and icon correction
+
+- Corrected icon rasterisation: Quick Look had flattened transparent corners to opaque white; the SVG is now rendered with alpha and the rounded-square background is black. The iOS icon is separately flattened to black.
+- The development app rebuilt and launched. Dock inspection timed out; Dock, Finder, App Switcher and menu-bar active-session verification remain unverified.
+- Full Xcode is selected but first-launch status returns 69. A real Packet Tunnel requires an entitled and signed extension and an engine that actually processes packetFlow packets; no success-reporting stub was added.
+
 ## Phase 15E — Menu bar quick controls
 
 - Added a SwiftUI MenuBarExtra with shared application-level proxy state, profile selection, connect/disconnect and window/quit actions. English and Persian menu labels are available.
