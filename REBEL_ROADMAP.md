@@ -2,7 +2,7 @@
 
 Phase 16A: Xcode first-launch is complete. Signed Packet Tunnel entitlement, a reviewed packetFlow-compatible engine and controlled device evidence remain outstanding.
 
-Phase 16 system VPN: assessment in progress. Packet Tunnel entitlement, signing, packet-processing engine selection, and explicit approval for route/DNS changes are required before device tunnel testing. Application proxy remains the available fallback.
+Phase 16B: direct Xray gVisor TUN processing behind a `packetFlow` bridge is selected as the technical direction. The only candidate bridge (`SwiftyXrayKit`) remains unapproved pending source/XCFramework, licence, ARM64 and Xray-version review; tun2socks is rejected for this use. An enrolled Apple Developer Program team, entitlement provisioning and explicit approval for route/DNS tests remain required. Application proxy remains the available fallback.
 
 Phase 15E menu bar controls are implemented for development; active-session lifecycle and visual icon verification remain in progress.
 

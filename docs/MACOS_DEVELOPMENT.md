@@ -1,6 +1,6 @@
 # macOS development
 
-Prerequisites: macOS 14+, Swift 6 and full Xcode for the SwiftUI executable target. On the verified development Mac, Xcode 27.3, Swift 6.4.4, macOS 27.2.1, arm64 and the macOS 27.3 SDK are available. `xcodebuild -checkFirstLaunchStatus` still returned exit 69; build and tests work, but complete Xcode first-launch steps before relying on Xcode UI features that request them.
+Prerequisites: macOS 14+, Swift 6 and full Xcode for the SwiftUI executable target. On the verified development Mac, Xcode 27.3, Swift 6.4.4, macOS 27.2.1, arm64 and the macOS 27.3 SDK are available. `xcodebuild -checkFirstLaunchStatus` exits 0. This does not install a signing identity or permit Network Extension development: Packet Tunnel testing still requires an enrolled Apple Developer Program team and matching entitlements/profiles.
 
 Run the portable core tests:
 

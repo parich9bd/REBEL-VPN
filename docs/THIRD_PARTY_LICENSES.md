@@ -14,3 +14,5 @@ Commercial use is not itself prohibited by GPL-3.0-or-later or MPL-2.0, but the 
 The native macOS source links only Apple system frameworks and contains no bundled Xray/sing-box code or binary. Apple SDK and App Store terms will apply once a signed application is prepared.
 
 The shared Apple package and iOS source also bundle no third-party engine. Any future WireGuardKit, sing-box or Xray-compatible library selection needs an independent licence, source-distribution and App Store review.
+
+Phase 16B assessment: `SwiftyXrayKit` declares Apache-2.0 but wraps a patched `libXray-apple`/Xray build; do not adopt it until its exact source revision, generated XCFramework, transitive notices/SBOM and compatibility with REBEL’s approved Xray version are reviewed. `tun2socks` declares MIT, but its gVisor and other Go dependencies require a complete transitive review and it is not selected for Apple Packet Tunnel use.
