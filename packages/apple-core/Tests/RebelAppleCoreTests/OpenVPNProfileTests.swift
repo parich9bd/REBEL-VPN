@@ -38,3 +38,12 @@ synthetic-only
   }
   #expect(throws: ProfileError.self) { try OpenVPNProfileInspector.inspect(syntheticProfile.replacingOccurrences(of: "remote-cert-tls server", with: "")) }
 }
+
+@Test func launchPlanPreservesVerificationAndRejectsInteractiveCredentials() throws {
+  let noCredentials = syntheticProfile.replacingOccurrences(of: "auth-user-pass\n", with: "")
+  let plan = try OpenVPNLaunchPlan(executablePath: "/opt/homebrew/opt/openvpn/sbin/openvpn", configurationPath: "/private/tmp/rebel.ovpn", profile: noCredentials)
+  #expect(plan.arguments == ["--config", "/private/tmp/rebel.ovpn", "--auth-nocache", "--script-security", "0"])
+  #expect(throws: ProfileError.self) { try OpenVPNLaunchPlan(executablePath: "/opt/homebrew/opt/openvpn/sbin/openvpn", configurationPath: "/private/tmp/rebel.ovpn", profile: syntheticProfile) }
+  #expect(OpenVPNLaunchPlan.supports(versionOutput: "OpenVPN 2.7.9 arm-apple-darwin"))
+  #expect(!OpenVPNLaunchPlan.supports(versionOutput: "OpenVPN 2.5.11"))
+}

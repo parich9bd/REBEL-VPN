@@ -62,3 +62,26 @@ public enum OpenVPNProfileInspector {
     return Summary(host: remote.0, port: remote.1, transport: proto, needsCredentials: credentials)
   }
 }
+
+/// The immutable, non-secret command contract for a locally installed OpenVPN 2.x binary.
+/// It deliberately does not provide a way to relax certificate validation or run profile scripts.
+public struct OpenVPNLaunchPlan: Equatable, Sendable {
+  public let arguments: [String]
+
+  public init(executablePath: String, configurationPath: String, profile: String) throws {
+    guard executablePath.hasPrefix("/"), configurationPath.hasPrefix("/") else { throw ProfileError.invalid }
+    let summary = try OpenVPNProfileInspector.inspect(profile)
+    // REBEL has no credential-entry contract yet. Starting an interactive prompt from a
+    // background process would both hang and risk writing credentials outside Keychain.
+    guard !summary.needsCredentials else { throw ProfileError.unsupported }
+    arguments = ["--config", configurationPath, "--auth-nocache", "--script-security", "0"]
+  }
+
+  /// Parses the first line emitted by `openvpn --version`; OpenVPN 2.6+ is required.
+  public static func supports(versionOutput: String) -> Bool {
+    guard let match = versionOutput.range(of: #"OpenVPN\s+(\d+)\.(\d+)\.(\d+)"#, options: .regularExpression) else { return false }
+    let parts = versionOutput[match].split(whereSeparator: { $0 == " " || $0 == "." })
+    guard parts.count == 4, let major = Int(parts[1]), let minor = Int(parts[2]) else { return false }
+    return major == 2 && minor >= 6
+  }
+}
