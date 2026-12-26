@@ -1,5 +1,10 @@
 # REBEL progress
 
+## Phase 16A — Menu bar identity and Xcode readiness
+
+- Replaced the menu-bar mark with a monochrome template shield/R and runtime-derived status indicators. The native app builds and three macOS core tests pass; live menu interaction and active-connection lifecycle remain unverified.
+- Ran Apple's `xcodebuild -runFirstLaunch`; installation succeeded and `-checkFirstLaunchStatus` now exits 0. No valid code-signing identity is installed. No tunnel, system routes or DNS were changed.
+
 ## Phase 16 — Packet tunnel assessment and icon correction
 
 - Corrected icon rasterisation: Quick Look had flattened transparent corners to opaque white; the SVG is now rendered with alpha and the rounded-square background is black. The iOS icon is separately flattened to black.

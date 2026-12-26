@@ -1,5 +1,7 @@
 # Blocker register
 
+Phase 16A update: Xcode first-launch completed successfully, but zero valid code-signing identities were found. Packet Tunnel provisioning and entitlement availability for the intended team remain unverified. No system tunnel implementation is claimed.
+
 | Blocker | Classification | Evidence / smallest owner action |
 | --- | --- | --- |
 | Trusted Xray runtime | Resolved by explicit owner approval | Official `v26.11.9` archive/digest and arm64 executable were independently checked. The verified Git-ignored binary ran normally after owner approval; no Gatekeeper control was bypassed. |

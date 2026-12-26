@@ -1,5 +1,7 @@
 # REBEL roadmap
 
+Phase 16A: Xcode first-launch is complete. Signed Packet Tunnel entitlement, a reviewed packetFlow-compatible engine and controlled device evidence remain outstanding.
+
 Phase 16 system VPN: assessment in progress. Packet Tunnel entitlement, signing, packet-processing engine selection, and explicit approval for route/DNS changes are required before device tunnel testing. Application proxy remains the available fallback.
 
 Phase 15E menu bar controls are implemented for development; active-session lifecycle and visual icon verification remain in progress.

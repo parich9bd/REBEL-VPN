@@ -25,9 +25,16 @@ private enum Tab:String,CaseIterable,Identifiable { case connection,profiles,`im
  @StateObject private var session = AppSession()
  var body:some Scene {
   WindowGroup(id: "main") { ContentView(session: session).onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in session.runtime.stop() } }.defaultSize(width:1120,height:740).windowResizability(.contentMinSize)
-  MenuBarExtra { QuickMenu(session: session, runtime: session.runtime) } label: { Image(nsImage: menuIcon) }
+  MenuBarExtra { QuickMenu(session: session, runtime: session.runtime) } label: { MenuBarLabel(runtime: session.runtime) }
  }
- private var menuIcon: NSImage { let image = NSImage(size: NSSize(width: 20, height: 20), flipped: false) { _ in NSColor.black.setFill(); let path = NSBezierPath(); path.move(to: NSPoint(x:4,y:3)); path.line(to:NSPoint(x:4,y:17)); path.line(to:NSPoint(x:12,y:17)); path.line(to:NSPoint(x:16,y:14)); path.line(to:NSPoint(x:16,y:11)); path.line(to:NSPoint(x:13,y:9)); path.line(to:NSPoint(x:17,y:3)); path.line(to:NSPoint(x:13,y:3)); path.line(to:NSPoint(x:10,y:8)); path.line(to:NSPoint(x:8,y:8)); path.line(to:NSPoint(x:8,y:3)); path.close(); path.fill(); NSColor.clear.setFill(); NSRect(x:8,y:11,width:4,height:3).fill(using: .copy); return true }; image.isTemplate = true; return image }
+}
+private struct MenuBarLabel: View {
+ @ObservedObject var runtime: NativeProxyRuntime
+ var body: some View { HStack(spacing: 2) { Image(nsImage: Self.icon); if runtime.state != .idle { Image(systemName: runtime.state == .listener ? "circle.fill" : runtime.state == .starting ? "ellipsis" : "exclamationmark.circle.fill").font(.system(size: 7, weight: .bold)) } }.accessibilityLabel(accessibilityStatus) }
+ private var accessibilityStatus: String { switch runtime.state { case .idle: "REBEL: disconnected"; case .starting: "REBEL: starting"; case .listener: "REBEL: local proxy ready, traffic unverified"; case .failed: "REBEL: proxy failed" } }
+ private static let icon: NSImage = { let image = NSImage(size: NSSize(width: 20, height: 20), flipped: false) { _ in
+  NSColor.black.setStroke(); let shield = NSBezierPath(); shield.move(to: NSPoint(x: 10, y: 18)); shield.line(to: NSPoint(x: 17, y: 15)); shield.line(to: NSPoint(x: 16, y: 7)); shield.line(to: NSPoint(x: 10, y: 2)); shield.line(to: NSPoint(x: 4, y: 7)); shield.line(to: NSPoint(x: 3, y: 15)); shield.close(); shield.lineWidth = 1.5; shield.lineJoinStyle = .round; shield.stroke()
+  NSColor.black.setFill(); let r = NSBezierPath(); r.move(to: NSPoint(x: 7, y: 5.5)); r.line(to: NSPoint(x: 7, y: 14)); r.line(to: NSPoint(x: 11.5, y: 14)); r.line(to: NSPoint(x: 13.5, y: 12.5)); r.line(to: NSPoint(x: 13.5, y: 10.5)); r.line(to: NSPoint(x: 12, y: 9.5)); r.line(to: NSPoint(x: 14, y: 5.5)); r.line(to: NSPoint(x: 11.8, y: 5.5)); r.line(to: NSPoint(x: 10.1, y: 9)); r.line(to: NSPoint(x: 8.8, y: 9)); r.line(to: NSPoint(x: 8.8, y: 5.5)); r.close(); r.fill(); NSColor.clear.setFill(); NSRect(x: 8.8, y: 10.5, width: 2.8, height: 1.8).fill(using: .copy); return true }; image.isTemplate = true; return image }()
 }
 private struct QuickMenu: View {
  @ObservedObject var session: AppSession
