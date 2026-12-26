@@ -12,6 +12,7 @@ import RebelCore
   private var startedAt: Date?
   var duration: String { guard let startedAt else { return "—" }; return DateComponentsFormatter.localizedString(from: DateComponents(second: Int(Date().timeIntervalSince(startedAt))), unitsStyle: .abbreviated) ?? "—" }
   func start(profile: ProfileMetadata, secrets: SecretStore, node: URL, cli: URL, xray: URL, certificateAuthority: URL?, port: Int) {
+    guard profile.protocolName == "VLESS" else { fail("OpenVPN runtime is not available; no VPN connection was started."); return }
     guard state == .idle || state == .failed else { return }; guard node.path.hasPrefix("/"), cli.path.hasPrefix("/"), xray.path.hasPrefix("/"), (1024...65535).contains(port) else { fail("Invalid local runtime configuration."); return }
     if let certificateAuthority, (!certificateAuthority.path.hasPrefix("/") || !FileManager.default.fileExists(atPath: certificateAuthority.path) || (try? certificateAuthority.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) != true) { fail("Invalid certificate authority file."); return }
     do {

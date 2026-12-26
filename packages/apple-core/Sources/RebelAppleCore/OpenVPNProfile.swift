@@ -3,6 +3,12 @@ import Foundation
 /// A deliberately narrow offline inspection, not a complete OpenVPN parser.
 /// Unknown directives fail closed; profiles must not be executed on this basis.
 public enum OpenVPNProfileInspector {
+  public static func importProfile(_ input: String, name: String) throws -> ImportedProfile {
+    let summary = try inspect(input)
+    let cleaned = name.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !cleaned.isEmpty, cleaned.utf8.count <= 120 else { throw ProfileError.invalid }
+    return ImportedProfile(metadata: ProfileMetadata(name: cleaned, protocolName: "OPENVPN", endpoint: summary.host, port: summary.port, transport: summary.transport, security: "TLS", validation: "INSPECTED", engineCompatibility: "UNAVAILABLE"), secret: input)
+  }
   public struct Summary: Equatable, Sendable {
     public let host: String
     public let port: Int

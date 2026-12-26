@@ -1,6 +1,6 @@
 # REBEL roadmap
 
-OpenVPN: offline conservative profile inspection is in progress. Native import/Keychain, verified ARM64 runtime, privilege design, controlled tunnel testing and explicit owner approval for system networking remain required; do not expose a Connect control before those prerequisites are met.
+OpenVPN: native file selection and Keychain storage use conservative offline inspection; actual UI interaction remains unverified. A verified ARM64 runtime, secure privilege design, controlled tunnel testing and explicit owner approval for system networking remain required. OpenVPN profiles are refused by the existing Xray adapter.
 
 Phase 16C: packet framing safety regressions are covered offline. A reproducible Xray TUN/packetFlow fixture, authorised remote HTTPS evidence and menu-bar lifecycle verification remain outstanding; no paid membership is authorised.
 

@@ -24,6 +24,14 @@ synthetic-only
   #expect(summary.needsCredentials)
 }
 
+@Test func importedOpenVPNMetadataContainsNoPrivateMaterial() throws {
+  let item = try OpenVPNProfileInspector.importProfile(syntheticProfile, name: "Fixture")
+  #expect(item.metadata.protocolName == "OPENVPN")
+  #expect(item.metadata.engineCompatibility == "UNAVAILABLE")
+  #expect(!item.metadata.endpoint.contains("synthetic-only"))
+  #expect(item.secret == syntheticProfile)
+}
+
 @Test func rejectUnsafeOpenVPNOptions() {
   for directive in ["up /tmp/script", "plugin /tmp/plugin", "ca /tmp/ca", "auth-user-pass /tmp/credentials", "config other.ovpn", "script-security 2"] {
     #expect(throws: ProfileError.self) { try OpenVPNProfileInspector.inspect(syntheticProfile + "\n" + directive) }
