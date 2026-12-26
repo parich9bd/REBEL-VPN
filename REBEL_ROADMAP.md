@@ -1,5 +1,7 @@
 # REBEL roadmap
 
+OpenVPN Connect: macOS service selection and start/stop requests use the documented `scutil --nc` interface; confirm live controls, permission handling, network restoration and DNS behaviour before release.
+
 Tunnelblick: Settings provides selection and control of Tunnelblick-managed profiles through AppleScript. A real tunnel and independent traffic, routing and DNS verification require owner approval and an authorised endpoint.
 
 OpenVPN: Keychain-backed username/password credential handling, private credential-file cleanup and synthetic owned-process recovery fixtures are implemented. OpenVPN dispatch remains disabled pending owner-approved `SMAppService.daemon` + bounded XPC packaging/signing and an authorised endpoint. A controlled tunnel test requires explicit owner approval before system networking changes.

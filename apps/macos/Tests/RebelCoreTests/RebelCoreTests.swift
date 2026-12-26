@@ -7,6 +7,18 @@ import Darwin
 @Test func plaintextVlessIsRejected() { #expect(throws: ProfileError.self) { try ProfileImporter.parse("vless://123e4567-e89b-42d3-a456-426614174000@edge.example.com:443?security=none") } }
 @Test func listenerIsNotAConnection() { let controller = ConnectionController(); controller.localListenerReady(); #expect(controller.snapshot.state == .connecting); #expect(!controller.snapshot.proxyVerified); #expect(!controller.snapshot.systemVpnVerified) }
 
+@Test func openVPNServiceParserFiltersOtherProvidersAndInvalidIdentifiers() {
+  let output = """
+  * (Connected) 1091F34E-9E0C-4BD5-A0E1-21E4596965B7 VPN (org.openvpn.client.app) "Profile 95" [VPN:org.openvpn.client.app]
+  * (Connected) 61686E0D-C9EB-488A-8554-FE73808BE86D VPN (com.wireguard.macos) "Other" [VPN:com.wireguard.macos]
+  * (Connected) ------------------------------------ VPN (org.openvpn.client.app) "Invalid" [VPN:org.openvpn.client.app]
+  """
+  let services = OpenVPNConnectService.parse(output)
+  #expect(services.count == 1)
+  #expect(services.first?.name == "Profile 95")
+  #expect(services.first?.status == "Connected")
+}
+
 @Test func ownedProcessCancellationCleansItsPrivateFixture() throws {
   let directory = FileManager.default.temporaryDirectory.appending(path: "rebel-process-fixture-\(UUID().uuidString)", directoryHint: .isDirectory)
   try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])

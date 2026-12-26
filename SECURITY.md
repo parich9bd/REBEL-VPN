@@ -1,5 +1,7 @@
 # Security
 
+- OpenVPN Connect controls select only macOS services reported with its provider identifier and pass the service UUID to `scutil`; REBEL does not read profile secrets. macOS status is not proof of traffic, routing or DNS safety. Live start/stop behaviour remains unverified.
+
 - Tunnelblick integration uses its public AppleScript interface and requires macOS Automation permission. Tunnelblick owns its profiles and credentials; its reported state does not establish traffic, routing or DNS evidence. Network changes require explicit owner approval.
 
 ## Threat model
